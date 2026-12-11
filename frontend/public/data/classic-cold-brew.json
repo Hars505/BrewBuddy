@@ -1,0 +1,94 @@
+{
+  "id": "classic-cold-brew",
+  "shortTabLabel": "Classic Cold Brew",
+  "brandLabel": "Chikmagalur Single-Origin",
+  "name": "Daily Brew Classic Cold Brew",
+  "packSize": "200 ml × 6 pack",
+  "tagline": "16-hour cold-steeped Arabica. Smooth cacao depth, zero bitterness, zero added sugar.",
+  "priceInr": 540,
+  "mrpInr": 600,
+  "caffeinePerBottleMg": 150,
+  "rating": 4.8,
+  "reviewCount": 284,
+  "badge": "Bestseller · 0g Sugar",
+  "visualTheme": {
+    "bottleFill": "#2B1B14",
+    "labelBg": "#FAF6F0",
+    "accent": "#C86D3B",
+    "capColor": "#1C1410",
+    "flavorLabel": "CLASSIC",
+    "packSublabel": "6 × 200 ML"
+  },
+  "benefits": [
+    {
+      "title": "60% lower acidity",
+      "description": "Cold-steeped for 16 hours at low temperatures for a clean, gentle finish on the stomach."
+    },
+    {
+      "title": "150 mg clean caffeine",
+      "description": "Steady morning or pre-work focus per 200 ml bottle with zero preservatives or sugar."
+    },
+    {
+      "title": "Pour in 5 seconds",
+      "description": "No grinder, kettle, or cleanup—keep chilled at 2–6°C and drink straight or over ice."
+    }
+  ],
+  "ingredients": [
+    "RO-purified water",
+    "100% single-origin Chikmagalur Arabica roasted coffee (medium-dark)",
+    "No added sugar, no dairy, no preservatives"
+  ],
+  "nutritionNote": "0 kcal per 200 ml bottle · Keep refrigerated at 2–6°C · Finish within 7 days once opened.",
+  "servingSteps": [
+    {
+      "step": "Chill & shake",
+      "detail": "Keep bottles refrigerated at 2–6°C and give a gentle swirl before opening."
+    },
+    {
+      "step": "Pour over ice",
+      "detail": "Serve 200 ml over 3–4 ice cubes for crisp black cold brew, or add 60–80 ml chilled milk or oat milk."
+    },
+    {
+      "step": "Store cleanly",
+      "detail": "Recap tightly and refrigerate; best enjoyed within 7 days of opening."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How long does Classic Cold Brew last?",
+      "a": "Unopened bottles last 60 days refrigerated at 2–6°C. Once opened, finish within 7 days."
+    },
+    {
+      "q": "How much caffeine is in one bottle?",
+      "a": "Each 200 ml bottle has about 150 mg of natural caffeine (roughly double our instant coffee cup)."
+    },
+    {
+      "q": "Does it contain sugar or dairy?",
+      "a": "No—Classic Cold Brew is brewed solely with RO water and 100% Arabica coffee."
+    },
+    {
+      "q": "How quickly do orders deliver?",
+      "a": "Orders ship within 1–2 business days and arrive in 3–7 business days depending on your pin code."
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Ananya M.",
+      "city": "Bengaluru",
+      "rating": 5,
+      "comment": "Zero sour aftertaste. I keep two bottles in the office fridge every week and pour straight over ice."
+    },
+    {
+      "author": "Rohan K.",
+      "city": "Mumbai",
+      "rating": 5,
+      "comment": "Way smoother than hot iced Americanos and saves me 15 minutes before morning standup."
+    },
+    {
+      "author": "Divya S.",
+      "city": "Pune",
+      "rating": 4,
+      "comment": "Great black or with oat milk. Pack arrived chilled with intact seals."
+    }
+  ]
+}

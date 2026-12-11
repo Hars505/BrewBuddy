@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #FAF6F0;
+  --surface-warm: #F3ECE2;
+  --ink-espresso: #1C1410;
+  --ink-muted: #5C4D43;
+  --accent-terracotta: #C86D3B;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-espresso);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}

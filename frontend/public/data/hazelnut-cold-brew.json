@@ -1,0 +1,94 @@
+{
+  "id": "hazelnut-cold-brew",
+  "shortTabLabel": "Hazelnut Cold Brew",
+  "brandLabel": "Roasted Nut Infusion",
+  "name": "Daily Brew Hazelnut Cold Brew",
+  "packSize": "200 ml × 6 pack",
+  "tagline": "Velvety Chikmagalur cold brew layered with warm toasted hazelnut aroma—completely unsweetened.",
+  "priceInr": 590,
+  "mrpInr": 650,
+  "caffeinePerBottleMg": 145,
+  "rating": 4.9,
+  "reviewCount": 196,
+  "badge": "Nutty Aroma · Unsweetened",
+  "visualTheme": {
+    "bottleFill": "#3E2417",
+    "labelBg": "#F6EFE4",
+    "accent": "#9C5B2C",
+    "capColor": "#2C1810",
+    "flavorLabel": "HAZELNUT",
+    "packSublabel": "6 × 200 ML"
+  },
+  "benefits": [
+    {
+      "title": "Toasted hazelnut aroma",
+      "description": "Natural hazelnut essence infused post-steep for dessert-like warmth without syrupy sweetness."
+    },
+    {
+      "title": "Zero added sugar",
+      "description": "Skip café syrups—all flavour, 0 g sugar, and ~145 mg natural caffeine per 200 ml bottle."
+    },
+    {
+      "title": "Pairs with milk or ice",
+      "description": "Tastes like a cafe hazelnut latte when poured over 80 ml chilled almond, oat, or dairy milk."
+    }
+  ],
+  "ingredients": [
+    "RO-purified water",
+    "100% single-origin Chikmagalur Arabica roasted coffee",
+    "Natural toasted hazelnut flavouring (tree-nut allergen notice)"
+  ],
+  "nutritionNote": "0 g added sugar · Contains natural hazelnut flavouring (avoid if allergic to tree nuts) · Refrigerate at 2–6°C.",
+  "servingSteps": [
+    {
+      "step": "Chill thoroughly",
+      "detail": "Keep refrigerated at 2–6°C; cold temperature locks in the toasted hazelnut notes."
+    },
+    {
+      "step": "Black or creamy",
+      "detail": "Pour over ice as-is, or add 70 ml chilled milk/oat milk for an instant iced hazelnut latte."
+    },
+    {
+      "step": "Finish in 7 days",
+      "detail": "Once opened, keep capped in the fridge and enjoy within 7 days."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is Hazelnut Cold Brew sweet?",
+      "a": "No—it has 0 g added sugar and no artificial sweeteners, letting the roasted coffee and hazelnut aroma shine."
+    },
+    {
+      "q": "Is it safe for nut allergies?",
+      "a": "It uses natural hazelnut flavouring, so customers with tree-nut allergies should choose Classic Cold Brew instead."
+    },
+    {
+      "q": "How much caffeine is inside?",
+      "a": "Each 200 ml bottle provides roughly 145 mg caffeine."
+    },
+    {
+      "q": "Can I apply BREW15 on this pack?",
+      "a": "Yes! At ₹590 it qualifies above the ₹499 minimum for flat 15% off with BREW15 during active offer dates."
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Meera N.",
+      "city": "Hyderabad",
+      "rating": 5,
+      "comment": "Finally a flavoured cold brew that isn't loaded with sugar syrup. Incredible with oat milk."
+    },
+    {
+      "author": "Kabir V.",
+      "city": "Delhi NCR",
+      "rating": 5,
+      "comment": "Switched from pricey café iced lattes—this tastes cleaner and costs a fraction per bottle."
+    },
+    {
+      "author": "Sneha P.",
+      "city": "Chennai",
+      "rating": 5,
+      "comment": "The toasted hazelnut nose hits as soon as you crack the cap. Reordered twice."
+    }
+  ]
+}
