@@ -142,3 +142,35 @@ def test_cache_hit_on_normalized_repeat(monkeypatch):
     assert second["output_tokens"] == 0
     assert second["cost_inr"] == 0.0
     assert second["answer"] == first["answer"]
+
+
+def test_ae_region_uses_ae_cache_and_dubai_overlay(monkeypatch):
+    import optimized
+
+    seen = {}
+
+    def fake_llm(system: str, user: str, tier: str = "strong"):
+        seen["system"] = system
+        return {
+            "text": "Classic Cold Brew is AED 45 in Dubai.",
+            "input_tokens": 110,
+            "output_tokens": 14,
+            "provider": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "cost_inr": 0.003,
+        }
+
+    monkeypatch.setattr(optimized, "call_llm_with_meta", fake_llm)
+    pipe = optimized.BrewBuddyPipeline()
+
+    r_ae = pipe.answer("What is the price of Classic Cold Brew?", region="AE")
+    assert "AED 45" in seen["system"]
+    assert "AED 45" in r_ae["answer"]
+
+    # Order rule in AE uses Dubai SLA/email without hitting IN cache
+    r_order_ae = pipe.answer("Where is my order?", region="AE")
+    assert r_order_ae["route"] == "rule_order_status"
+    assert "dubai@dailybrew.ae" in r_order_ae["answer"]
+
+    r_order_in = pipe.answer("Where is my order?", region="IN")
+    assert "support@dailybrew.in" in r_order_in["answer"]

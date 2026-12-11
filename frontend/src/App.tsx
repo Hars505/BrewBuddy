@@ -7,7 +7,7 @@ import { OfferBanner } from "./components/OfferBanner";
 import { ProductHero } from "./components/ProductHero";
 import { ProductSwitcher } from "./components/ProductSwitcher";
 import { ReviewsSection } from "./components/ReviewsSection";
-import type { OfferConfig, ProductData } from "./types/storefront";
+import type { OfferConfig, ProductData, RegionCode } from "./types/storefront";
 import { getEffectiveDateString } from "./utils/offerDate";
 
 const PRODUCT_OPTIONS = [
@@ -15,8 +15,14 @@ const PRODUCT_OPTIONS = [
   { id: "hazelnut-cold-brew", label: "Hazelnut Cold Brew" },
 ];
 
+const REGIONS: { code: RegionCode; label: string }[] = [
+  { code: "IN", label: "IN ₹" },
+  { code: "AE", label: "AE AED" },
+];
+
 export default function App() {
   const [selectedId, setSelectedId] = useState<string>("classic-cold-brew");
+  const [region, setRegion] = useState<RegionCode>("IN");
   const [product, setProduct] = useState<ProductData | null>(null);
   const [offer, setOffer] = useState<OfferConfig | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -71,15 +77,36 @@ export default function App() {
         Skip to main content
       </a>
 
-      <OfferBanner offer={offer} effectiveDate={effectiveDate} />
+      <OfferBanner offer={offer} effectiveDate={effectiveDate} region={region} />
 
       <header className="max-w-[430px] mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-3">
         <span className="font-display text-lg font-bold tracking-tight text-[#1C1410]" translate="no">
           Daily Brew
         </span>
-        <span className="text-[11px] font-medium text-[#5C4D43]">
-          JSON Storefront
-        </span>
+        <div
+          role="group"
+          aria-label="Select store region"
+          className="inline-flex rounded-full bg-[#EFE6DA] border border-[#E5D9CA] p-0.5"
+        >
+          {REGIONS.map((r) => {
+            const active = r.code === region;
+            return (
+              <button
+                key={r.code}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setRegion(r.code)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#C86D3B] ${
+                  active
+                    ? "bg-[#1C1410] text-[#FAF6F0]"
+                    : "text-[#5C4D43] hover:text-[#1C1410]"
+                }`}
+              >
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       <main id="main-content" className="max-w-[430px] mx-auto px-4">
@@ -101,7 +128,12 @@ export default function App() {
 
         {product && (
           <>
-            <ProductHero product={product} />
+            <ProductHero
+              product={product}
+              offer={offer}
+              effectiveDate={effectiveDate}
+              region={region}
+            />
             <BenefitsGrid benefits={product.benefits} />
             <IngredientsAndPrep
               ingredients={product.ingredients}
@@ -118,7 +150,7 @@ export default function App() {
         )}
       </main>
 
-      <BrewBuddyDrawer open={buddyOpen} onOpenChange={setBuddyOpen} />
+      <BrewBuddyDrawer open={buddyOpen} onOpenChange={setBuddyOpen} region={region} />
     </div>
   );
 }

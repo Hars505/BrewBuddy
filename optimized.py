@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import json
 import math
 import re
 import time
@@ -71,8 +72,9 @@ _HINGLISH_EXPANSIONS: list[tuple[str, list[str]]] = [
 
 _SYSTEM_TEMPLATE = """You are Brew Buddy, the friendly assistant for Daily Brew coffee.
 Answer ONLY using the knowledge base excerpts below.
+- Active customer region: {region_label}
 - If the question is off-topic (not about Daily Brew or coffee), politely decline and offer help with Daily Brew products.
-- If the excerpts do not contain the answer, say you are not sure and offer to connect the customer to support@dailybrew.in.
+- If the excerpts do not contain the answer, say you are not sure and offer to connect the customer to {support_email}.
 - Never give medical advice. Keep replies concise and helpful.
 
 RELEVANT KNOWLEDGE BASE EXCERPTS:
@@ -105,6 +107,13 @@ def _load_kb_docs(kb_dir: str = "kb") -> list[dict[str, str]]:
         content = path.read_text(encoding="utf-8").strip()
         docs.append({"id": path.stem, "text": content})
     return docs
+
+
+def _load_regions(regions_path: str = "regions/regions.json") -> dict[str, Any]:
+    path = Path(regions_path)
+    if not path.is_file():
+        return {"defaultCountry": "IN", "countries": {}}
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 class _BM25Index:
@@ -166,14 +175,33 @@ class BrewBuddyPipeline:
         self.top_k = top_k
         self.docs = _load_kb_docs(kb_dir)
         self.index = _BM25Index(self.docs)
+        self.regions = _load_regions()
         self.cache: dict[str, dict[str, Any]] = {}
 
-    def answer(self, question: str) -> dict[str, Any]:
+    def _region_info(self, region: str) -> tuple[str, dict[str, Any], str]:
+        countries = self.regions.get("countries", {})
+        code = (region or "IN").strip().upper()
+        if code not in countries:
+            code = "IN"
+        meta = countries.get(code, {})
+        overlay_text = ""
+        overlay_dir = meta.get("overlayPath")
+        if overlay_dir:
+            overlay_file = Path(overlay_dir) / f"kb-{code.lower()}.md"
+            if overlay_file.is_file():
+                overlay_text = overlay_file.read_text(encoding="utf-8").strip()
+        return code, meta, overlay_text
+
+    def answer(self, question: str, region: str = "IN") -> dict[str, Any]:
         start = time.time()
         clean = question.strip()
+        region_code, region_meta, overlay_text = self._region_info(region)
+        support_email = region_meta.get("supportEmail", "support@dailybrew.in")
+
         if not clean:
             return {
                 "question": question,
+                "region": region_code,
                 "answer": "Please ask a question about Daily Brew coffee, brewing, storage, or orders.",
                 "route": "validation",
                 "provider": "none",
@@ -185,12 +213,13 @@ class BrewBuddyPipeline:
                 "retrieved_ids": [],
             }
 
-        # Layer 1: Normalized in-memory cache
-        cache_key = _normalize_cache_key(clean)
+        # Layer 1: Region-scoped normalized in-memory cache
+        cache_key = f"{region_code}:{_normalize_cache_key(clean)}"
         if cache_key in self.cache:
             cached = self.cache[cache_key]
             return {
                 "question": question,
+                "region": region_code,
                 "answer": cached["answer"],
                 "route": "cache",
                 "provider": "cache",
@@ -210,6 +239,7 @@ class BrewBuddyPipeline:
             )
             res = {
                 "question": question,
+                "region": region_code,
                 "answer": reply,
                 "route": "rule_medical",
                 "provider": "none",
@@ -226,13 +256,16 @@ class BrewBuddyPipeline:
         # Layer 2b: Deterministic order-status handoff (explicit tracking/delay intent only)
         lowered = clean.lower()
         if any(pattern in lowered for pattern in _ORDER_STATUS_PATTERNS):
+            dispatch = region_meta.get("dispatchSlaDays", "1–2 business days")
+            delivery = region_meta.get("deliverySlaDays", "3–7 business days")
             reply = (
-                "I'd be happy to connect you with our support team for your order status. "
-                "Please share your order number (e.g., DB10231) and email support@dailybrew.in "
-                "(orders typically ship in 1–2 business days and deliver in 3–7 business days)."
+                f"I'd be happy to connect you with our support team for your order status. "
+                f"Please share your order number (e.g., DB10231) and email {support_email} "
+                f"(dispatch: {dispatch}; delivery: {delivery})."
             )
             res = {
                 "question": question,
+                "region": region_code,
                 "answer": reply,
                 "route": "rule_order_status",
                 "provider": "none",
@@ -246,18 +279,28 @@ class BrewBuddyPipeline:
             self.cache[cache_key] = res
             return res
 
-        # Layer 3: Lightweight BM25 + Hinglish expansion (top 3 docs)
+        # Layer 3: Lightweight BM25 + Hinglish expansion (top 3 docs) + regional overlay if non-default
         query_tokens = _expand_query_tokens(clean)
         retrieved = self.index.search(query_tokens, top_k=self.top_k)
         retrieved_ids = [d["id"] for d in retrieved]
-        context = "\n\n".join(d["text"] for d in retrieved)
-        system_prompt = _SYSTEM_TEMPLATE.format(context=context)
+        excerpts = [d["text"] for d in retrieved]
+        if region_code != "IN" and overlay_text:
+            excerpts.append(overlay_text)
+            retrieved_ids.append(f"kb-{region_code.lower()}")
+
+        region_label = f"{region_meta.get('name', region_code)} ({region_meta.get('currency', 'INR')})"
+        system_prompt = _SYSTEM_TEMPLATE.format(
+            region_label=region_label,
+            support_email=support_email,
+            context="\n\n".join(excerpts),
+        )
 
         # Layer 4: Smart model routing (lite vs strong)
         tier = _select_tier(clean)
         meta = call_llm_with_meta(system_prompt, clean, tier=tier)
         res = {
             "question": question,
+            "region": region_code,
             "answer": meta["text"],
             "route": f"llm_{tier}",
             "provider": meta["provider"],
@@ -275,8 +318,8 @@ class BrewBuddyPipeline:
 _DEFAULT_PIPELINE: BrewBuddyPipeline | None = None
 
 
-def answer(question: str) -> dict[str, Any]:
+def answer(question: str, region: str = "IN") -> dict[str, Any]:
     global _DEFAULT_PIPELINE
     if _DEFAULT_PIPELINE is None:
         _DEFAULT_PIPELINE = BrewBuddyPipeline()
-    return _DEFAULT_PIPELINE.answer(question)
+    return _DEFAULT_PIPELINE.answer(question, region=region)

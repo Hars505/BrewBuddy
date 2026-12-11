@@ -1,4 +1,4 @@
-"""Zero-framework stdlib HTTP server serving /api/chat, /api/health, and frontend/dist/."""
+"""Zero-framework stdlib HTTP server serving /api/chat, /api/regions, /api/health, and frontend/dist/."""
 
 from __future__ import annotations
 
@@ -48,10 +48,13 @@ def _make_handler(state: _AppState):
             if parsed.path == "/api/health":
                 self._send_json(200, {"status": "ok"})
                 return
+            if parsed.path == "/api/regions":
+                self._send_json(200, state.pipeline.regions)
+                return
 
             rel = parsed.path.lstrip("/") or "index.html"
             target = (state.static_dir / rel).resolve()
-            if not str(target).startswith(str(state.static_dir)) or not target.is_file():
+            if not target.is_relative_to(state.static_dir) or not target.is_file():
                 target = state.static_dir / "index.html"
             if not target.is_file():
                 self._send_json(404, {"error": "Frontend build not found. Run: cd frontend && npm run build"})
@@ -83,9 +86,10 @@ def _make_handler(state: _AppState):
             if not question:
                 self._send_json(400, {"error": "Question must not be empty"})
                 return
+            region = str(body.get("region", "IN")).strip().upper() or "IN"
 
             try:
-                result = state.pipeline.answer(question)
+                result = state.pipeline.answer(question, region=region)
                 self._send_json(200, result)
             except MissingCredentialsError as exc:
                 self._send_json(503, {"error": str(exc)})

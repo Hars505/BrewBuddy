@@ -1,3 +1,5 @@
+export type RegionCode = "IN" | "AE";
+
 export interface VisualTheme {
   bottleFill: string;
   labelBg: string;
@@ -5,6 +7,14 @@ export interface VisualTheme {
   capColor: string;
   flavorLabel: string;
   packSublabel: string;
+}
+
+export interface RegionalPrice {
+  price: number;
+  mrp: number;
+  currency: string;
+  symbol: string;
+  deliveryNote: string;
 }
 
 export interface ProductBenefit {
@@ -38,6 +48,7 @@ export interface ProductData {
   tagline: string;
   priceInr: number;
   mrpInr: number;
+  regionalPricing?: Partial<Record<RegionCode, RegionalPrice>>;
   caffeinePerBottleMg: number;
   rating: number;
   reviewCount: number;
@@ -55,6 +66,8 @@ export interface ProductData {
 export interface OfferConfig {
   enabled: boolean;
   code: string;
+  discountPct?: number;
+  minOrderInr?: number;
   bannerText: string;
   subtext: string;
   startDate: string;
@@ -63,6 +76,7 @@ export interface OfferConfig {
 
 export interface ChatResponse {
   question: string;
+  region?: RegionCode;
   answer: string;
   route: string;
   provider: string;

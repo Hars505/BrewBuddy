@@ -90,5 +90,14 @@
       "rating": 4,
       "comment": "Great black or with oat milk. Pack arrived chilled with intact seals."
     }
-  ]
+  ],
+  "regionalPricing": {
+    "AE": {
+      "price": 45,
+      "mrp": 52,
+      "currency": "AED",
+      "symbol": "AED ",
+      "deliveryNote": "Same-day dispatch before 2 PM GST · 1–2 day chilled Dubai delivery"
+    }
+  }
 }

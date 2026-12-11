@@ -1,6 +1,8 @@
 {
   "enabled": true,
   "code": "BREW15",
+  "discountPct": 15,
+  "minOrderInr": 499,
   "bannerText": "Flat 15% off with code BREW15",
   "subtext": "Valid on orders above ₹499 · Chilled dispatch across India",
   "startDate": "2026-12-01",

@@ -2,8 +2,19 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface OfferWindow {
   enabled: boolean;
+  code?: string;
+  discountPct?: number;
+  minOrderInr?: number;
   startDate: string;
   endDate: string;
+}
+
+export interface CheckoutBreakdown {
+  subtotal: number;
+  discountInr: number;
+  finalTotal: number;
+  promoApplied: boolean;
+  appliedCode: string | null;
 }
 
 function isValidIsoCalendarDate(value: string): boolean {
@@ -36,4 +47,35 @@ export function isOfferActive(offer: OfferWindow | null | undefined, dateStr: st
   }
   if (!isValidIsoCalendarDate(dateStr)) return false;
   return dateStr >= offer.startDate && dateStr <= offer.endDate;
+}
+
+export function computeOfferCheckout(
+  unitPriceInr: number,
+  quantity: number,
+  offer: OfferWindow | null | undefined,
+  dateStr: string,
+): CheckoutBreakdown {
+  const qty = Math.max(1, Math.floor(quantity));
+  const subtotal = unitPriceInr * qty;
+  const pct = offer?.discountPct ?? 0;
+  const minOrder = offer?.minOrderInr ?? 0;
+
+  if (!offer || !isOfferActive(offer, dateStr) || pct <= 0 || subtotal < minOrder) {
+    return {
+      subtotal,
+      discountInr: 0,
+      finalTotal: subtotal,
+      promoApplied: false,
+      appliedCode: null,
+    };
+  }
+
+  const discountInr = Math.round(subtotal * (pct / 100));
+  return {
+    subtotal,
+    discountInr,
+    finalTotal: Math.max(0, subtotal - discountInr),
+    promoApplied: true,
+    appliedCode: offer.code ?? null,
+  };
 }

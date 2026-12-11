@@ -70,3 +70,17 @@ def test_chat_missing_keys_returns_503_on_llm_route(running_server, monkeypatch)
     status, body = _request(f"{running_server}/api/chat", {"question": "Tell me about Daily Brew caffeine"})
     assert status == 503
     assert "error" in body
+
+
+def test_regions_endpoint_returns_in_and_ae(running_server):
+    status, body = _request(f"{running_server}/api/regions")
+    assert status == 200
+    assert "IN" in body["countries"]
+    assert "AE" in body["countries"]
+
+
+def test_chat_accepts_region_ae(running_server):
+    status, body = _request(f"{running_server}/api/chat", {"question": "Where is my order?", "region": "AE"})
+    assert status == 200
+    assert body["route"] == "rule_order_status"
+    assert "dubai@dailybrew.ae" in body["answer"]

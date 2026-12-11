@@ -1,6 +1,6 @@
 import { Coffee, Send, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import type { ChatResponse } from "../types/storefront";
+import { useEffect, useState, type FormEvent } from "react";
+import type { ChatResponse, RegionCode } from "../types/storefront";
 
 interface ChatMessage {
   id: string;
@@ -12,15 +12,25 @@ interface ChatMessage {
 interface BrewBuddyDrawerProps {
   open: boolean;
   onOpenChange: (next: boolean) => void;
+  region: RegionCode;
 }
 
-const SAMPLE_PROMPTS = [
-  "How long does cold brew last?",
-  "cold brew kitne din chalega?",
-  "Where is my order?",
-];
+const BASELINE_AVG_COST_INR = 0.1976;
 
-export function BrewBuddyDrawer({ open, onOpenChange }: BrewBuddyDrawerProps) {
+const SAMPLE_PROMPTS_BY_REGION: Record<RegionCode, string[]> = {
+  IN: [
+    "How long does cold brew last?",
+    "cold brew kitne din chalega?",
+    "Where is my order?",
+  ],
+  AE: [
+    "What is the price of Classic Cold Brew?",
+    "Where is my order?",
+    "How long does cold brew last?",
+  ],
+};
+
+export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerProps) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -30,6 +40,22 @@ export function BrewBuddyDrawer({ open, onOpenChange }: BrewBuddyDrawerProps) {
       text: "Hi! Ask Brew Buddy about storage, brewing, caffeine, offers, or order status.",
     },
   ]);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onOpenChange(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onOpenChange]);
+
+  const replyMetas = messages.flatMap((m) => (m.meta ? [m.meta] : []));
+  const totalSpentInr = replyMetas.reduce((acc, m) => acc + m.cost_inr, 0);
+  const baselineEstimateInr = replyMetas.length * BASELINE_AVG_COST_INR;
+  const savedInr = Math.max(0, baselineEstimateInr - totalSpentInr);
 
   async function submitQuestion(rawQuestion: string) {
     const question = rawQuestion.trim();
@@ -48,7 +74,7 @@ export function BrewBuddyDrawer({ open, onOpenChange }: BrewBuddyDrawerProps) {
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, region }),
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -115,24 +141,31 @@ export function BrewBuddyDrawer({ open, onOpenChange }: BrewBuddyDrawerProps) {
         >
           <div className="w-full max-w-[430px] max-h-[82vh] bg-[#FAF6F0] border-t border-x border-[#E5D9CA] rounded-t-2xl shadow-2xl flex flex-col overscroll-contain">
             <header className="px-4 py-3 border-b border-[#E5D9CA] bg-[#F3ECE2] rounded-t-2xl flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Coffee className="w-4 h-4 shrink-0 text-[#C86D3B]" aria-hidden="true" />
-                <h2 id="brew-buddy-title" className="text-sm font-bold text-[#1C1410] truncate">
-                  Brew Buddy Assistant
-                </h2>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <Coffee className="w-4 h-4 shrink-0 text-[#C86D3B]" aria-hidden="true" />
+                  <h2 id="brew-buddy-title" className="text-sm font-bold text-[#1C1410] truncate">
+                    Brew Buddy ({region})
+                  </h2>
+                </div>
+                {replyMetas.length > 0 && (
+                  <p className="text-[10px] text-[#5C4D43] tabular-nums mt-0.5 truncate">
+                    {replyMetas.length} {replyMetas.length === 1 ? "reply" : "replies"} · ₹{totalSpentInr.toFixed(4)} spent · ₹{savedInr.toFixed(3)} saved vs baseline
+                  </p>
+                )}
               </div>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
                 aria-label="Close Brew Buddy drawer"
-                className="w-9 h-9 rounded-full hover:bg-[#E5D9CA] flex items-center justify-center text-[#1C1410] focus-visible:outline-2 focus-visible:outline-[#C86D3B]"
+                className="w-9 h-9 shrink-0 rounded-full hover:bg-[#E5D9CA] flex items-center justify-center text-[#1C1410] focus-visible:outline-2 focus-visible:outline-[#C86D3B]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </header>
 
             <div className="px-4 pt-2.5 pb-1 flex flex-wrap gap-1.5 border-b border-[#EFE6DA]">
-              {SAMPLE_PROMPTS.map((q) => (
+              {SAMPLE_PROMPTS_BY_REGION[region].map((q) => (
                 <button
                   key={q}
                   type="button"

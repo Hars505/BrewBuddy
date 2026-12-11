@@ -1,14 +1,15 @@
 import { Tag } from "lucide-react";
-import type { OfferConfig } from "../types/storefront";
+import type { OfferConfig, RegionCode } from "../types/storefront";
 import { isOfferActive } from "../utils/offerDate";
 
 interface OfferBannerProps {
   offer: OfferConfig | null;
   effectiveDate: string;
+  region: RegionCode;
 }
 
-export function OfferBanner({ offer, effectiveDate }: OfferBannerProps) {
-  if (!offer || !isOfferActive(offer, effectiveDate)) {
+export function OfferBanner({ offer, effectiveDate, region }: OfferBannerProps) {
+  if (region !== "IN" || !offer || !isOfferActive(offer, effectiveDate)) {
     return null;
   }
 
