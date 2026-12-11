@@ -21,7 +21,7 @@ def summarize_results(rows: list[dict[str, Any]], default_model: str = "gemini-2
     n = len(rows) or 1
     avg_in = round(sum(r.get("input_tokens", 0) for r in rows) / n, 1)
     avg_out = round(sum(r.get("output_tokens", 0) for r in rows) / n, 1)
-    avg_lat = round(sum(r.get("latency_s", 0.0) for r in rows) / n, 2)
+    avg_lat = round(sum(r.get("latency_s", 0.0) for r in rows) / n, 3)
     costs = [
         r["cost_inr"]
         if "cost_inr" in r

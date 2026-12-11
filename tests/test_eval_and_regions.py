@@ -22,7 +22,7 @@ def test_summarize_metrics_computes_cost_per_1000():
     summary = summarize_results(rows, default_model="gemini-2.5-flash")
     assert summary["avg_input_tokens"] == 500.0
     assert summary["avg_output_tokens"] == 25.0
-    assert summary["avg_latency_s"] == 0.61
+    assert summary["avg_latency_s"] == 0.605
     assert summary["est_cost_per_1000_inr"] == 20.0
 
 
