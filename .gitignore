@@ -1,0 +1,9 @@
+.superpowers/
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+eval/.spend_ledger.json
+frontend/node_modules/
+frontend/dist/
