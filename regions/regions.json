@@ -1,0 +1,26 @@
+{
+  "defaultCountry": "IN",
+  "sharedKbPath": "regions/global",
+  "countries": {
+    "IN": {
+      "name": "India",
+      "currency": "INR",
+      "symbol": "₹",
+      "languages": ["en", "hi-en"],
+      "overlayPath": "regions/in",
+      "deliverySlaDays": "3-7 business days",
+      "dispatchSlaDays": "1-2 business days",
+      "supportEmail": "support@dailybrew.in"
+    },
+    "AE": {
+      "name": "United Arab Emirates (Dubai)",
+      "currency": "AED",
+      "symbol": "AED ",
+      "languages": ["en", "ar"],
+      "overlayPath": "regions/ae",
+      "deliverySlaDays": "1-2 business days (Dubai), 2-4 days (other Emirates)",
+      "dispatchSlaDays": "Same day before 2 PM GST",
+      "supportEmail": "dubai@dailybrew.ae"
+    }
+  }
+}
