@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #F5EFE6;
-  --bg-ivory-soft: #FAF6F0;
-  --surface-stone: #EDE4D6;
-  --ink-espresso: #1F1915;
-  --ink-muted: #6D6259;
-  --accent-olive: #464E39;
-  --accent-olive-hover: #383F2D;
-  --accent-terracotta: #C86D3B;
-  --hairline: #E2D7C8;
+  --bg-ivory: #F3EEE5;
+  --bg-ivory-bright: #F8F5EE;
+  --surface-limestone: #EAE2D4;
+  --ink-espresso: #261E18;
+  --ink-brown: #75695D;
+  --accent-olive: #40513D;
+  --accent-olive-hover: #334130;
+  --accent-copper: #B66D42;
+  --hairline: rgba(38, 30, 24, 0.12);
 }
 
 html {
@@ -21,20 +21,20 @@ html {
 body {
   background-color: var(--bg-ivory);
   color: var(--ink-espresso);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
   margin: 0;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(70, 78, 57, 0.14);
+  -webkit-tap-highlight-color: rgba(64, 81, 61, 0.14);
 }
 
 ::selection {
-  background-color: rgba(200, 109, 59, 0.2);
+  background-color: rgba(182, 109, 66, 0.2);
   color: var(--ink-espresso);
 }
 
 .font-display {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Instrument Serif", Georgia, serif;
 }
 
 .tabular-nums {

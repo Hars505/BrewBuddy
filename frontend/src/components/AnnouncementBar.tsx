@@ -1,13 +1,13 @@
 import type { OfferConfig, RegionCode } from "../types/storefront";
 import { isOfferActive } from "../utils/offerDate";
 
-interface OfferBannerProps {
+interface AnnouncementBarProps {
   offer: OfferConfig | null;
   effectiveDate: string;
   region: RegionCode;
 }
 
-export function OfferBanner({ offer, effectiveDate, region }: OfferBannerProps) {
+export function AnnouncementBar({ offer, effectiveDate, region }: AnnouncementBarProps) {
   if (region !== "IN" || !offer || !isOfferActive(offer, effectiveDate)) {
     return null;
   }
@@ -16,11 +16,11 @@ export function OfferBanner({ offer, effectiveDate, region }: OfferBannerProps) 
     <div
       role="region"
       aria-label="Active promotional offer"
-      className="bg-[#1F1915] text-[#FAF6F0] px-4 py-2 text-center"
+      className="bg-[#261E18] text-[#F3EEE5] px-4 py-2 text-center"
     >
-      <p className="max-w-[1120px] mx-auto text-[11px] sm:text-xs tracking-[0.02em] leading-snug">
+      <p className="max-w-[1160px] mx-auto text-[11px] sm:text-xs leading-snug">
         {offer.bannerText}
-        <span className="text-[#D4C7B9]"> · Orders above ₹{offer.minOrderInr ?? 499}</span>
+        <span className="text-[#C9BEB2]"> · Orders above ₹{offer.minOrderInr ?? 499}</span>
       </p>
     </div>
   );

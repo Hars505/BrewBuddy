@@ -1,5 +1,4 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
-import { Flame, GlassWater, Snowflake } from "lucide-react";
 import { useRef, useState } from "react";
 import type { LandingData } from "../types/storefront";
 import { CROSSFADE_TRANSITION } from "../utils/motion";
@@ -8,21 +7,19 @@ interface BrewingTimelineProps {
   landing: LandingData;
 }
 
-const STAGE_ICONS = [Flame, Snowflake, GlassWater] as const;
-
 export function BrewingTimeline({ landing }: BrewingTimelineProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeIndex, setActiveIndex] = useState(1);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start 75%", "end 35%"],
   });
 
-  const lineScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
+  const lineScaleX = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (latest < 0.34) setActiveIndex(0);
+    if (latest < 0.35) setActiveIndex(0);
     else if (latest < 0.72) setActiveIndex(1);
     else setActiveIndex(2);
   });
@@ -34,111 +31,119 @@ export function BrewingTimeline({ landing }: BrewingTimelineProps) {
       id="process"
       ref={sectionRef}
       aria-labelledby="process-heading"
-      className="border-b border-[#E2D7C8] py-12 sm:py-16"
+      className="border-b border-[#261E18]/12 py-16 sm:py-24"
     >
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-8 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-5">
-            <h2
-              id="process-heading"
-              className="font-display text-[32px] sm:text-[40px] leading-[1.08] tracking-[-0.02em] font-medium text-[#1F1915] whitespace-pre-line"
-            >
-              {landing.processTitle}
-            </h2>
-          </div>
-
-          {/* Horizontal scroll-filled timeline */}
-          <div className="md:col-span-7">
-            <div className="relative pt-2">
-              <div className="relative h-px w-full bg-[#D9CEBF] top-6" aria-hidden="true">
-                <motion.div
-                  style={{ scaleX: lineScaleX }}
-                  className="h-full w-full bg-[#1F1915] origin-left"
-                />
-              </div>
-
-              <div className="relative grid grid-cols-3 gap-2">
-                {landing.processStages.map((stage, idx) => {
-                  const Icon = STAGE_ICONS[idx] ?? Snowflake;
-                  const active = idx === activeIndex;
-                  return (
-                    <button
-                      key={stage.id}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      aria-pressed={active}
-                      className="group flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#464E39]"
-                    >
-                      <span
-                        className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-200 ${
-                          active
-                            ? "bg-[#EAE0D0] border-[#1F1915] text-[#1F1915]"
-                            : "bg-[#F5EFE6] border-[#D9CEBF] text-[#6D6259] group-hover:border-[#8C7E72]"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-                      </span>
-                      <span
-                        className={`mt-2 w-1.5 h-1.5 rounded-full transition-opacity duration-200 ${
-                          active ? "bg-[#C86D3B] opacity-100" : "opacity-0"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span
-                        className={`mt-1 text-xs sm:text-sm transition-colors duration-200 ${
-                          active ? "font-semibold text-[#1F1915]" : "text-[#6D6259]"
-                        }`}
-                      >
-                        {stage.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 space-y-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <h2
+            id="process-heading"
+            className="font-display text-[34px] sm:text-[46px] leading-[1.08] tracking-[-0.02em] font-normal text-[#261E18]"
+          >
+            {landing.processHeadline}
+          </h2>
+          <span className="text-xs text-[#75695D] tabular-nums">03 · 16-hour journey</span>
         </div>
 
-        {/* Crossfading stage photograph & caption in fixed dimensions */}
-        {activeStage && (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pt-2">
-            <div className="md:col-span-7 overflow-hidden bg-[#EDE4D6] aspect-[3/2]">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeStage.id}
-                  src={activeStage.imageUrl}
-                  alt={activeStage.label}
+        {/* Desktop: Horizontal thin scroll-driven timeline */}
+        <div className="hidden md:block space-y-8">
+          <div className="relative h-px w-full bg-[#261E18]/15" aria-hidden="true">
+            <motion.div
+              style={{ scaleX: lineScaleX }}
+              className="h-full w-full bg-[#40513D] origin-left"
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-8">
+            {landing.processStages.map((stage, idx) => {
+              const isActive = idx === activeIndex;
+              const isPast = idx < activeIndex;
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-pressed={isActive}
+                  className={`text-left transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#40513D] ${
+                    isActive ? "opacity-100" : isPast ? "opacity-45 hover:opacity-75" : "opacity-65 hover:opacity-90"
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-[#B66D42]">{stage.step}</p>
+                  <p className="font-display text-2xl text-[#261E18] mt-1.5">{stage.title}</p>
+                  <p className="text-xs text-[#75695D] mt-1.5 leading-relaxed">{stage.detail}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeStage && (
+            <div className="grid grid-cols-12 gap-8 items-center pt-4">
+              <div className="col-span-7 overflow-hidden bg-[#EAE2D4] aspect-[3/2]">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeStage.id}
+                    src={activeStage.imageUrl}
+                    alt={`${activeStage.step}: ${activeStage.title}`}
+                    width={720}
+                    height={480}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={CROSSFADE_TRANSITION}
+                    className="w-full h-full object-cover"
+                  />
+                </AnimatePresence>
+              </div>
+              <div className="col-span-5 min-h-[110px] flex flex-col justify-center">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeStage.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={CROSSFADE_TRANSITION}
+                    className="space-y-2"
+                  >
+                    <p className="text-xs font-medium text-[#40513D]">{activeStage.step}</p>
+                    <p className="font-display text-3xl text-[#261E18] leading-snug">
+                      {activeStage.title}
+                    </p>
+                    <p className="text-sm text-[#75695D] leading-relaxed">{activeStage.detail}</p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile: Vertically arranged natural sequence */}
+        <ol className="md:hidden space-y-10 border-l border-[#261E18]/15 pl-5">
+          {landing.processStages.map((stage) => (
+            <motion.li
+              key={stage.id}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={CROSSFADE_TRANSITION}
+              className="space-y-3"
+            >
+              <div className="space-y-1">
+                <p className="text-[11px] font-medium text-[#B66D42]">{stage.step}</p>
+                <h3 className="font-display text-2xl text-[#261E18]">{stage.title}</h3>
+                <p className="text-xs text-[#75695D] leading-relaxed">{stage.detail}</p>
+              </div>
+              <div className="overflow-hidden bg-[#EAE2D4] aspect-[3/2]">
+                <img
+                  src={stage.imageUrl}
+                  alt={stage.title}
                   width={720}
                   height={480}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={CROSSFADE_TRANSITION}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
-              </AnimatePresence>
-            </div>
-            <div className="md:col-span-5 min-h-[84px] flex flex-col justify-center">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStage.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={CROSSFADE_TRANSITION}
-                  className="space-y-2"
-                >
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-[#6D6259] font-medium">
-                    {activeStage.label}
-                  </p>
-                  <p className="text-sm text-[#4A4039] leading-relaxed">
-                    {activeStage.caption}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        )}
+              </div>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </section>
   );

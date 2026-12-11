@@ -1,23 +1,23 @@
-import { ShoppingBag } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { RegionCode } from "../types/storefront";
+
+export type NavSectionId = "hero" | "process" | "menu";
 
 interface NavbarProps {
-  region: RegionCode;
-  onRegionChange: (next: RegionCode) => void;
+  activeSection: NavSectionId;
   cartCount: number;
   onOpenCart: () => void;
-  onOpenHelp: () => void;
 }
 
-export function Navbar({
-  region,
-  onRegionChange,
-  cartCount,
-  onOpenCart,
-  onOpenHelp,
-}: NavbarProps) {
+const NAV_ITEMS: { id: NavSectionId; label: string; href: string }[] = [
+  { id: "hero", label: "The Brew", href: "#hero" },
+  { id: "process", label: "Our Process", href: "#process" },
+  { id: "menu", label: "Find Your Brew", href: "#menu" },
+];
+
+export function Navbar({ activeSection, cartCount, onOpenCart }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     function onScroll() {
@@ -30,81 +30,96 @@ export function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        scrolled
-          ? "bg-[#F5EFE6]/95 border-[#E2D7C8] backdrop-blur-sm"
-          : "bg-[#F5EFE6]/70 border-transparent"
+      className={`sticky top-0 z-30 border-b border-[#261E18]/12 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        scrolled ? "bg-[#F3EEE5]/95 backdrop-blur-sm" : "bg-[#F3EEE5]/82"
       }`}
     >
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
         <a
-          href="#top"
-          className="font-display text-sm sm:text-base tracking-[0.16em] font-semibold text-[#1F1915] uppercase shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#464E39]"
+          href="#hero"
+          className="font-display text-xl sm:text-2xl text-[#261E18] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#40513D]"
           translate="no"
         >
-          DAILY BREW
+          Daily Brew
         </a>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-4 sm:gap-7 text-xs sm:text-sm text-[#4A4039]">
-          <a
-            href="#coffee"
-            className="link-underline hover:text-[#1F1915] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#464E39]"
-          >
-            Coffee
-          </a>
-          <a
-            href="#process"
-            className="link-underline hover:text-[#1F1915] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#464E39] whitespace-nowrap"
-          >
-            Our process
-          </a>
-          <button
-            type="button"
-            onClick={onOpenHelp}
-            className="link-underline hover:text-[#1F1915] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#464E39]"
-          >
-            Help
-          </button>
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div
-            role="group"
-            aria-label="Currency region"
-            className="hidden sm:inline-flex items-center text-[11px] font-medium text-[#6D6259] border border-[#E2D7C8] rounded-full px-1 py-0.5"
-          >
-            {(["IN", "AE"] as RegionCode[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={region === code}
-                onClick={() => onRegionChange(code)}
-                className={`px-2 py-0.5 rounded-full transition-colors duration-200 ${
-                  region === code
-                    ? "bg-[#1F1915] text-[#FAF6F0]"
-                    : "hover:text-[#1F1915]"
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8 text-sm">
+          {NAV_ITEMS.map((item) => {
+            const active = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                className={`link-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#40513D] ${
+                  active ? "text-[#261E18] font-medium" : "text-[#75695D] hover:text-[#261E18]"
                 }`}
               >
-                {code === "IN" ? "IN ₹" : "AE AED"}
-              </button>
-            ))}
-          </div>
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <a
+            href="#purchase"
+            className="hidden sm:inline-flex items-center px-3.5 py-1.5 text-xs font-medium bg-[#40513D] hover:bg-[#334130] text-[#F3EEE5] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#261E18]"
+          >
+            Shop Now
+          </a>
 
           <button
             type="button"
             onClick={onOpenCart}
             aria-label={`Open shopping cart (${cartCount} items)`}
-            className="relative p-2 -mr-2 text-[#1F1915] hover:text-[#464E39] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#464E39] rounded-md"
+            className="relative p-2 text-[#261E18] hover:text-[#40513D] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#40513D]"
           >
             <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={1.6} aria-hidden="true" />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#464E39] text-[#FAF6F0] text-[10px] font-semibold flex items-center justify-center tabular-nums">
+              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#40513D] text-[#F3EEE5] text-[10px] font-medium flex items-center justify-center tabular-nums">
                 {cartCount}
               </span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="md:hidden p-2 -mr-2 text-[#261E18] hover:text-[#40513D] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#40513D]"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden border-t border-[#261E18]/10 bg-[#F3EEE5] px-4 py-4 flex flex-col gap-3 text-sm"
+        >
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`py-1 ${
+                activeSection === item.id ? "text-[#261E18] font-medium" : "text-[#75695D]"
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+          <a
+            href="#purchase"
+            onClick={() => setMobileMenuOpen(false)}
+            className="mt-1 inline-flex justify-center py-2.5 px-4 bg-[#40513D] text-[#F3EEE5] text-xs font-medium"
+          >
+            Shop Now
+          </a>
+        </nav>
+      )}
     </header>
   );
 }

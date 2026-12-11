@@ -1,54 +1,86 @@
 import { MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
+import { AnnouncementBar } from "./components/AnnouncementBar";
 import { BrewBuddyDrawer } from "./components/BrewBuddyDrawer";
 import { BrewingTimeline } from "./components/BrewingTimeline";
 import { CartDrawer } from "./components/CartDrawer";
-import { EditorialDetailsSection } from "./components/EditorialDetailsSection";
+import { Footer } from "./components/Footer";
 import { HeroSection } from "./components/HeroSection";
-import { Navbar } from "./components/Navbar";
-import { OfferBanner } from "./components/OfferBanner";
-import { ProductSelectorSection } from "./components/ProductSelectorSection";
-import type { CartItem, LandingData, OfferConfig, ProductData, RegionCode } from "./types/storefront";
+import { ManifestoSection } from "./components/ManifestoSection";
+import { Navbar, type NavSectionId } from "./components/Navbar";
+import { PolicyModal, type PolicyTopic } from "./components/PolicyModal";
+import { ProductInformation } from "./components/ProductInformation";
+import { ProductSelector } from "./components/ProductSelector";
+import { PurchaseSection } from "./components/PurchaseSection";
+import { ReviewSection } from "./components/ReviewSection";
+import type { LandingData, OfferConfig, ProductData, RegionCode } from "./types/storefront";
+import {
+  addCartEntry,
+  loadCartEntries,
+  removeCartEntry,
+  saveCartEntries,
+  updateCartEntryQty,
+  type StoredCartEntry,
+} from "./utils/cartStorage";
 import { getEffectiveDateString } from "./utils/offerDate";
 
 const PRODUCT_OPTIONS = [
-  { id: "classic-cold-brew", label: "Classic" },
-  { id: "hazelnut-cold-brew", label: "Hazelnut" },
+  { id: "classic-cold-brew", label: "CLASSIC COLD BREW" },
+  { id: "hazelnut-cold-brew", label: "HAZELNUT COLD BREW" },
 ];
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<string>("classic-cold-brew");
+  const [selectedId, setSelectedId] = useState<string>("hazelnut-cold-brew");
   const [region, setRegion] = useState<RegionCode>("IN");
   const [landing, setLanding] = useState<LandingData | null>(null);
-  const [product, setProduct] = useState<ProductData | null>(null);
+  const [productsById, setProductsById] = useState<Record<string, ProductData>>({});
   const [offer, setOffer] = useState<OfferConfig | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartEntries, setCartEntries] = useState<StoredCartEntry[]>(() =>
+    typeof window !== "undefined" ? loadCartEntries(window.localStorage) : [],
+  );
   const [cartOpen, setCartOpen] = useState(false);
   const [buddyOpen, setBuddyOpen] = useState(false);
+  const [policyTopic, setPolicyTopic] = useState<PolicyTopic>(null);
+  const [activeSection, setActiveSection] = useState<NavSectionId>("hero");
 
   const effectiveDate = getEffectiveDateString(
     typeof window !== "undefined" ? window.location.search : "",
   );
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/data/offer.json")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: OfferConfig | null) => {
-        if (!cancelled) setOffer(data);
-      })
-      .catch(() => {
-        if (!cancelled) setOffer(null);
-      });
+    if (typeof window !== "undefined") {
+      saveCartEntries(window.localStorage, cartEntries);
+    }
+  }, [cartEntries]);
 
-    fetch("/data/landing.json")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: LandingData | null) => {
-        if (!cancelled) setLanding(data);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetch("/data/offer.json").then((r) => (r.ok ? r.json() : null)),
+      fetch("/data/landing.json").then((r) => (r.ok ? r.json() : null)),
+      fetch("/data/classic-cold-brew.json").then((r) => {
+        if (!r.ok) throw new Error("Failed to load classic-cold-brew.json");
+        return r.json();
+      }),
+      fetch("/data/hazelnut-cold-brew.json").then((r) => {
+        if (!r.ok) throw new Error("Failed to load hazelnut-cold-brew.json");
+        return r.json();
+      }),
+    ])
+      .then(([offerData, landingData, classicData, hazelnutData]) => {
+        if (cancelled) return;
+        setOffer(offerData as OfferConfig | null);
+        setLanding(landingData as LandingData | null);
+        setProductsById({
+          "classic-cold-brew": classicData as ProductData,
+          "hazelnut-cold-brew": hazelnutData as ProductData,
+        });
       })
-      .catch(() => {
-        if (!cancelled) setLanding(null);
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : "Failed to load product catalog");
+        }
       });
 
     return () => {
@@ -57,131 +89,119 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoadError(null);
-    fetch(`/data/${selectedId}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Could not load /data/${selectedId}.json`);
-        return res.json();
-      })
-      .then((data: ProductData) => {
-        if (!cancelled) setProduct(data);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : "Failed to load product data");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedId]);
+    if (typeof IntersectionObserver === "undefined") return;
+    const ids: NavSectionId[] = ["hero", "process", "menu"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
 
-  function handleAddPack(itemProduct: ProductData) {
-    setCartItems((prev) => {
-      const existing = prev.find((p) => p.product.id === itemProduct.id);
-      if (existing) {
-        return prev.map((p) =>
-          p.product.id === itemProduct.id ? { ...p, quantity: p.quantity + 1 } : p,
-        );
-      }
-      return [...prev, { product: itemProduct, quantity: 1 }];
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id as NavSectionId);
+          }
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, [landing]);
+
+  function handleAddToCart(itemProduct: ProductData, quantity: number = 1) {
+    setCartEntries((prev) => addCartEntry(prev, itemProduct.id, quantity));
     setCartOpen(true);
   }
 
   function handleUpdateQty(productId: string, delta: number) {
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.product.id === productId ? { ...item, quantity: item.quantity + delta } : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
+    setCartEntries((prev) => updateCartEntryQty(prev, productId, delta));
   }
 
   function handleRemoveCart(productId: string) {
-    setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+    setCartEntries((prev) => removeCartEntry(prev, productId));
   }
 
-  const totalCartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const activeProduct = productsById[selectedId] ?? null;
+  const totalCartCount = cartEntries.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F5EFE6] text-[#1F1915]">
+      <div className="min-h-screen bg-[#F3EEE5] text-[#261E18]">
         <a
-          href="#coffee"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#1F1915] focus:text-[#FAF6F0] focus:px-3 focus:py-2 text-xs"
+          href="#menu"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#261E18] focus:text-[#F3EEE5] focus:px-3 focus:py-2 text-xs"
         >
           Skip to coffee selection
         </a>
 
-        <OfferBanner offer={offer} effectiveDate={effectiveDate} region={region} />
+        <AnnouncementBar offer={offer} effectiveDate={effectiveDate} region={region} />
 
         <Navbar
-          region={region}
-          onRegionChange={setRegion}
+          activeSection={activeSection}
           cartCount={totalCartCount}
           onOpenCart={() => setCartOpen(true)}
-          onOpenHelp={() => setBuddyOpen(true)}
         />
 
         <main>
           {landing && (
-            <HeroSection landing={landing} featuredProduct={product} region={region} />
+            <HeroSection landing={landing} featuredProduct={activeProduct} region={region} />
           )}
+
+          {landing && <ManifestoSection landing={landing} />}
 
           {landing && <BrewingTimeline landing={landing} />}
 
           {loadError && (
-            <div className="max-w-[1120px] mx-auto px-4 sm:px-8 py-6 text-xs text-[#7D2B17]">
+            <div className="max-w-[1160px] mx-auto px-4 sm:px-8 py-6 text-xs text-[#7D2B17]">
               {loadError}
             </div>
           )}
 
-          <ProductSelectorSection
-            title={landing?.selectorTitle ?? "Find your brew."}
+          <ProductSelector
+            headline={landing?.menuHeadline ?? "Find your brew."}
             options={PRODUCT_OPTIONS}
             selectedId={selectedId}
             onSelect={setSelectedId}
-            product={product}
+            product={activeProduct}
             offer={offer}
             effectiveDate={effectiveDate}
             region={region}
             onRegionChange={setRegion}
-            onAddPack={handleAddPack}
+            onAddPack={(p) => handleAddToCart(p, 1)}
           />
 
-          {product && <EditorialDetailsSection product={product} />}
+          {activeProduct && <ProductInformation product={activeProduct} />}
+
+          {activeProduct && (
+            <ReviewSection
+              headline={landing?.reviewsHeadline ?? "Coffee worth coming back to."}
+              product={activeProduct}
+            />
+          )}
+
+          <PurchaseSection
+            headline={landing?.purchaseHeadline ?? "Make room for better coffee."}
+            product={activeProduct}
+            offer={offer}
+            effectiveDate={effectiveDate}
+            region={region}
+            onAddToCart={handleAddToCart}
+          />
         </main>
 
-        <footer className="py-8 px-4 sm:px-8">
-          <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6D6259]">
-            <span className="font-display text-base font-medium text-[#1F1915]" translate="no">
-              Daily Brew
-            </span>
-            <div className="flex items-center gap-5">
-              <a href="#ingredients" className="link-underline hover:text-[#1F1915] transition-colors duration-200">
-                Ingredients & serving
-              </a>
-              <a href="#faq" className="link-underline hover:text-[#1F1915] transition-colors duration-200">
-                FAQ
-              </a>
-              <button
-                type="button"
-                onClick={() => setBuddyOpen(true)}
-                className="link-underline hover:text-[#1F1915] transition-colors duration-200"
-              >
-                Ask Brew Buddy
-              </button>
-            </div>
-          </div>
-        </footer>
+        <Footer
+          onOpenContact={() => setBuddyOpen(true)}
+          onOpenPolicy={(topic) => setPolicyTopic(topic)}
+        />
 
         <CartDrawer
           open={cartOpen}
           onClose={() => setCartOpen(false)}
-          items={cartItems}
+          entries={cartEntries}
+          productsById={productsById}
           onUpdateQty={handleUpdateQty}
           onRemove={handleRemoveCart}
           offer={offer}
@@ -190,6 +210,8 @@ export default function App() {
         />
 
         <BrewBuddyDrawer open={buddyOpen} onOpenChange={setBuddyOpen} region={region} />
+
+        <PolicyModal topic={policyTopic} onClose={() => setPolicyTopic(null)} />
       </div>
     </MotionConfig>
   );

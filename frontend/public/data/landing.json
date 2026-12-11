@@ -1,34 +1,36 @@
 {
-  "eyebrow": "CHIKMAGALUR · SLOW COLD BREW",
-  "heroImageUrl": "/images/hero-cold-brew.png",
   "heroHeadlineLines": ["Cold brew.", "No rush."],
-  "heroBody": "Single-origin Arabica, steeped for 16 hours.",
-  "heroCtaPrefix": "Shop the 6-pack",
-  "heroStats": [
-    { "value": "16 hours", "label": "slow cold extraction" },
-    { "value": "0 g", "label": "added sugar" },
-    { "value": "~150 mg", "label": "caffeine per 200 ml bottle" }
-  ],
-  "processTitle": "Good coffee\ntakes time.",
+  "heroBody": "Single-origin Chikmagalur Arabica. Slow-steeped cold. Bottled fresh.",
+  "heroCta": "Shop the 6-pack",
+  "heroImageUrl": "/images/hero-cold-brew.png",
+  "manifestoNumber": "02",
+  "manifestoHeadline": "Good coffee doesn't need shortcuts.",
+  "manifestoBody": "We start with single-origin Chikmagalur Arabica, take our time with cold extraction, and bottle a coffee that lets the beans speak for themselves.",
+  "processHeadline": "Good things take time.",
   "processStages": [
     {
       "id": "roast",
-      "label": "Roast",
-      "caption": "Medium-dark Chikmagalur Arabica roasted in small batches and ground coarse to leave harsh bitterness behind.",
+      "step": "01 — ROAST",
+      "title": "Single-origin Chikmagalur Arabica.",
+      "detail": "Roasted in small batches for natural chocolate depth without burnt bitterness.",
       "imageUrl": "/images/stage-roast.png"
     },
     {
       "id": "steep",
-      "label": "Steep · 16h",
-      "caption": "Immersed 1:8 in RO-purified cold water for sixteen unhurried hours so natural cacao sweetness blooms.",
+      "step": "02 — STEEP",
+      "title": "16-hour slow cold extraction.",
+      "detail": "Coarse-ground beans steeped 1:8 in cold RO water to preserve smooth aromatics.",
       "imageUrl": "/images/stage-steep.png"
     },
     {
       "id": "bottle",
-      "label": "Bottle",
-      "caption": "Double-filtered and cold-sealed into 200 ml amber glass bottles held continuously at 2–6°C.",
+      "step": "03 — BOTTLE",
+      "title": "Freshly bottled and kept chilled.",
+      "detail": "Double-filtered into 200 ml glass bottles and held continuously at 2–6°C.",
       "imageUrl": "/images/stage-bottle.png"
     }
   ],
-  "selectorTitle": "Find your brew."
+  "menuHeadline": "Find your brew.",
+  "reviewsHeadline": "Coffee worth coming back to.",
+  "purchaseHeadline": "Make room for better coffee."
 }

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { LandingData, ProductData, RegionCode } from "../types/storefront";
 import { EDITORIAL_EASE, HERO_IMAGE_TRANSITION, REVEAL_TRANSITION } from "../utils/motion";
 
@@ -9,39 +9,29 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ landing, featuredProduct, region }: HeroSectionProps) {
+  const prefersReduced = useReducedMotion();
   const aePrice = region === "AE" ? featuredProduct?.regionalPricing?.AE : undefined;
   const priceLabel = aePrice
     ? `${aePrice.symbol}${aePrice.price}`
-    : `₹${featuredProduct?.priceInr ?? 540}`;
+    : `₹${featuredProduct?.priceInr ?? 590}`;
+  const packSize = featuredProduct?.packSize ?? "6 × 200 ml";
 
   return (
-    <section id="top" className="border-b border-[#E2D7C8]">
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-8 pt-6 pb-10 sm:pt-10 sm:pb-14">
+    <section id="hero" className="border-b border-[#261E18]/12">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-12 sm:pt-10 sm:pb-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-          {/* Left editorial typography */}
-          <div className="md:col-span-6 space-y-5">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...REVEAL_TRANSITION, delay: 0.05 }}
-              className="flex items-center gap-3"
-            >
-              <span className="w-7 h-px bg-[#8C7E72]" aria-hidden="true" />
-              <p className="text-[11px] tracking-[0.14em] uppercase font-medium text-[#6D6259]">
-                {landing.eyebrow}
-              </p>
-            </motion.div>
-
-            <h1 className="font-display text-[44px] sm:text-[56px] md:text-[64px] leading-[1.02] tracking-[-0.025em] font-medium text-[#1F1915]">
+          {/* ~45% left editorial area */}
+          <div className="md:col-span-5 space-y-5">
+            <h1 className="font-display text-[48px] sm:text-[62px] lg:text-[72px] leading-[1.0] tracking-[-0.02em] font-normal text-[#261E18]">
               {landing.heroHeadlineLines.map((line, idx) => (
                 <motion.span
                   key={line}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.65,
+                    duration: 0.55,
                     ease: EDITORIAL_EASE,
-                    delay: 0.1 + idx * 0.1,
+                    delay: prefersReduced ? 0 : 0.05 + idx * 0.1,
                   }}
                   className="block"
                 >
@@ -51,66 +41,57 @@ export function HeroSection({ landing, featuredProduct, region }: HeroSectionPro
             </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 12 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...REVEAL_TRANSITION, delay: 0.3 }}
-              className="text-sm sm:text-base text-[#4A4039] max-w-[38ch] leading-relaxed"
+              transition={{
+                ...REVEAL_TRANSITION,
+                delay: prefersReduced ? 0 : 0.22,
+              }}
+              className="text-sm sm:text-base text-[#75695D] max-w-[34ch] leading-relaxed"
             >
               {landing.heroBody}
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...REVEAL_TRANSITION, delay: 0.42 }}
-              className="pt-1"
+              transition={{
+                ...REVEAL_TRANSITION,
+                delay: prefersReduced ? 0 : 0.34,
+              }}
+              className="pt-2 space-y-3"
             >
               <a
-                href="#coffee"
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#464E39] hover:bg-[#383F2D] text-[#FAF6F0] text-xs sm:text-sm font-medium tracking-[0.01em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F1915] tabular-nums"
+                href="#menu"
+                className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 bg-[#40513D] hover:bg-[#334130] text-[#F3EEE5] text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#261E18]"
               >
-                <span>
-                  {landing.heroCtaPrefix} · {priceLabel}
-                </span>
-                <span aria-hidden="true">→</span>
+                {landing.heroCta}
               </a>
+
+              <p className="text-xs text-[#75695D] tabular-nums">
+                {packSize} · {priceLabel}
+              </p>
             </motion.div>
           </div>
 
-          {/* Right sunlit product composition — static bottle, 800ms fade-in */}
-          <div className="md:col-span-6">
+          {/* ~55% right hero product photography — static bottle, 800ms fade-in */}
+          <div className="md:col-span-7">
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={prefersReduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={HERO_IMAGE_TRANSITION}
-              className="overflow-hidden bg-[#EDE4D6] aspect-square max-w-[460px] mx-auto md:ml-auto"
+              transition={prefersReduced ? { duration: 0 } : HERO_IMAGE_TRANSITION}
+              className="overflow-hidden bg-[#EAE2D4] aspect-[880/760] w-full"
             >
               <img
                 src={landing.heroImageUrl}
-                alt="Daily Brew Cold Brew bottle and iced glass in warm morning sunlight"
-                width={760}
+                alt="Daily Brew amber cold brew bottle and iced glass in warm daylight on limestone"
+                width={880}
                 height={760}
-                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]"
+                className="w-full h-full object-cover"
               />
             </motion.div>
           </div>
         </div>
-      </div>
-
-      {/* Hairline-divided 3-stat strip */}
-      <div className="border-t border-[#E2D7C8]">
-        <dl className="max-w-[1120px] mx-auto px-4 sm:px-8 grid grid-cols-3 divide-x divide-[#E2D7C8]">
-          {landing.heroStats.map((stat) => (
-            <div key={stat.label} className="py-5 px-2 sm:px-6 text-center">
-              <dd className="font-display text-lg sm:text-2xl font-medium text-[#1F1915] tabular-nums">
-                {stat.value}
-              </dd>
-              <dt className="text-[11px] sm:text-xs text-[#6D6259] mt-0.5 leading-snug">
-                {stat.label}
-              </dt>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

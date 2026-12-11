@@ -8,8 +8,8 @@ interface ProductOption {
   label: string;
 }
 
-interface ProductSelectorSectionProps {
-  title: string;
+interface ProductSelectorProps {
+  headline: string;
   options: ProductOption[];
   selectedId: string;
   onSelect: (id: string) => void;
@@ -21,8 +21,8 @@ interface ProductSelectorSectionProps {
   onAddPack: (product: ProductData) => void;
 }
 
-export function ProductSelectorSection({
-  title,
+export function ProductSelector({
+  headline,
   options,
   selectedId,
   onSelect,
@@ -32,9 +32,10 @@ export function ProductSelectorSection({
   region,
   onRegionChange,
   onAddPack,
-}: ProductSelectorSectionProps) {
+}: ProductSelectorProps) {
   const aePricing = region === "AE" ? product?.regionalPricing?.AE : undefined;
-  const unitPrice = aePricing ? aePricing.price : (product?.priceInr ?? 540);
+  const unitPrice = aePricing ? aePricing.price : (product?.priceInr ?? 590);
+  const unitMrp = aePricing ? aePricing.mrp : (product?.mrpInr ?? 650);
   const symbol = aePricing ? aePricing.symbol : "₹";
 
   const promoCheck =
@@ -44,24 +45,24 @@ export function ProductSelectorSection({
 
   return (
     <section
-      id="coffee"
-      aria-labelledby="selector-heading"
-      className="border-b border-[#E2D7C8] py-12 sm:py-16"
+      id="menu"
+      aria-labelledby="menu-heading"
+      className="border-b border-[#261E18]/12 py-16 sm:py-24"
     >
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-        {/* Left: Section Title + Variant Selector */}
-        <div className="md:col-span-4 space-y-5">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+        {/* Left: Title + Simple Tabbed Selector */}
+        <div className="md:col-span-4 space-y-6">
           <h2
-            id="selector-heading"
-            className="font-display text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.02em] font-medium text-[#1F1915]"
+            id="menu-heading"
+            className="font-display text-[34px] sm:text-[42px] leading-[1.08] tracking-[-0.02em] font-normal text-[#261E18]"
           >
-            {title}
+            {headline}
           </h2>
 
           <div
             role="tablist"
-            aria-label="Choose brew variant"
-            className="flex items-center gap-6 border-b border-[#E2D7C8]"
+            aria-label="Cold brew variants"
+            className="flex flex-col items-start gap-3 border-t border-[#261E18]/12 pt-4"
           >
             {options.map((opt) => {
               const active = opt.id === selectedId;
@@ -72,15 +73,15 @@ export function ProductSelectorSection({
                   type="button"
                   aria-selected={active}
                   onClick={() => onSelect(opt.id)}
-                  className={`relative pb-2.5 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#464E39] ${
-                    active ? "font-semibold text-[#1F1915]" : "text-[#6D6259] hover:text-[#1F1915]"
+                  className={`relative pb-1.5 text-xs sm:text-sm tracking-[0.06em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#40513D] ${
+                    active ? "text-[#261E18] font-medium" : "text-[#75695D] hover:text-[#261E18]"
                   }`}
                 >
                   {opt.label}
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 right-0 -bottom-px h-[2px] bg-[#C86D3B]"
+                      className="absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#40513D]"
                     />
                   )}
                 </button>
@@ -88,28 +89,28 @@ export function ProductSelectorSection({
             })}
           </div>
 
-          <div className="flex sm:hidden items-center gap-2 pt-1">
+          <div className="flex items-center gap-2 pt-2">
             {(["IN", "AE"] as RegionCode[]).map((code) => (
               <button
                 key={code}
                 type="button"
                 aria-pressed={region === code}
                 onClick={() => onRegionChange(code)}
-                className={`px-2.5 py-1 rounded-full text-[11px] border transition-colors duration-200 ${
+                className={`px-2.5 py-1 text-[11px] border transition-colors duration-200 ${
                   region === code
-                    ? "bg-[#1F1915] border-[#1F1915] text-[#FAF6F0]"
-                    : "border-[#D9CEBF] text-[#6D6259]"
+                    ? "bg-[#40513D] border-[#40513D] text-[#F3EEE5]"
+                    : "border-[#261E18]/20 text-[#75695D] hover:text-[#261E18]"
                 }`}
               >
-                {code === "IN" ? "IN ₹" : "AE AED"}
+                {code === "IN" ? "India · ₹" : "Dubai · AED"}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Center: Fixed-aspect bottle photo crossfading smoothly */}
+        {/* Center: 300ms crossfading bottle photo in fixed aspect frame */}
         <div className="md:col-span-4">
-          <div className="overflow-hidden bg-[#EDE4D6] aspect-[560/680] max-w-[300px] mx-auto">
+          <div className="overflow-hidden bg-[#EAE2D4] aspect-[560/680] max-w-[320px] mx-auto">
             <AnimatePresence mode="wait">
               {product?.imageUrl && (
                 <motion.img
@@ -129,8 +130,8 @@ export function ProductSelectorSection({
           </div>
         </div>
 
-        {/* Right: Immediate price + smooth variant copy (dimension-stable) */}
-        <div className="md:col-span-4 min-h-[210px] flex flex-col justify-center space-y-3">
+        {/* Right: Variant Details & Immediate Price Update */}
+        <div className="md:col-span-4 min-h-[240px] flex flex-col justify-center space-y-4">
           {product && (
             <>
               <AnimatePresence mode="wait">
@@ -140,27 +141,33 @@ export function ProductSelectorSection({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={CROSSFADE_TRANSITION}
-                  className="space-y-1.5"
+                  className="space-y-2"
                 >
-                  <h3 className="font-display text-2xl sm:text-[26px] leading-tight font-medium text-[#1F1915]">
+                  <h3 className="font-display text-3xl font-normal text-[#261E18]">
                     {product.name.replace(/^Daily Brew\s+/, "")}
                   </h3>
-                  <p className="text-xs text-[#6D6259]">
-                    {product.packSize} · ~{product.caffeinePerBottleMg} mg caffeine
+                  <p className="text-xs text-[#75695D] tabular-nums">
+                    {product.packSize} · Approx. {product.caffeinePerBottleMg} mg caffeine · 0 g added sugar
                   </p>
-                  <p className="text-xs sm:text-sm text-[#4A4039] leading-relaxed pt-1 min-h-[44px]">
+                  <p className="text-sm text-[#4B4037] leading-relaxed min-h-[48px] pt-1">
                     {product.tagline}
                   </p>
                 </motion.div>
               </AnimatePresence>
 
-              <div className="flex items-baseline gap-2.5 tabular-nums pt-1">
-                <span className="text-2xl font-medium text-[#1F1915]">
+              <div className="flex items-baseline gap-3 tabular-nums">
+                <span className="text-2xl font-medium text-[#261E18]">
                   {symbol}
                   {unitPrice}
                 </span>
+                {unitMrp > unitPrice && (
+                  <span className="text-xs line-through text-[#75695D]">
+                    MRP {symbol}
+                    {unitMrp}
+                  </span>
+                )}
                 {promoCheck?.promoApplied && (
-                  <span className="text-xs text-[#464E39] font-medium">
+                  <span className="text-xs text-[#40513D] font-medium">
                     {promoCheck.appliedCode}: {symbol}
                     {promoCheck.finalTotal} in cart
                   </span>
@@ -168,17 +175,16 @@ export function ProductSelectorSection({
               </div>
 
               {aePricing && (
-                <p className="text-[11px] text-[#6D6259]">{aePricing.deliveryNote}</p>
+                <p className="text-xs text-[#75695D]">{aePricing.deliveryNote}</p>
               )}
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={() => onAddPack(product)}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#464E39] hover:bg-[#383F2D] text-[#FAF6F0] text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F1915]"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 bg-[#40513D] hover:bg-[#334130] text-[#F3EEE5] text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#261E18]"
                 >
-                  <span>Add 6-pack</span>
-                  <span aria-hidden="true">→</span>
+                  Add 6-pack
                 </button>
               </div>
             </>
