@@ -9,7 +9,8 @@
   --accent-olive: #40513D;
   --accent-olive-hover: #334130;
   --accent-copper: #B66D42;
-  --hairline: rgba(38, 30, 24, 0.12);
+  --hairline: rgba(38, 30, 24, 0.14);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -29,7 +30,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(182, 109, 66, 0.2);
+  background-color: rgba(182, 109, 66, 0.22);
   color: var(--ink-espresso);
 }
 
@@ -46,6 +47,7 @@ a {
   touch-action: manipulation;
 }
 
+/* Restrained link underline reveal */
 .link-underline {
   position: relative;
 }
@@ -60,12 +62,109 @@ a {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 240ms var(--ease-editorial);
 }
 
 .link-underline:hover::after,
 .link-underline:focus-visible::after {
   transform: scaleX(1);
+}
+
+/* KVART-inspired liquid wave inside preloader */
+@keyframes wave-slide {
+  to {
+    transform: translateX(-100px);
+  }
+}
+
+.preloader-wave {
+  animation: 1.2s linear infinite wave-slide;
+}
+
+/* KVART-inspired vertical scroll drip line */
+@keyframes drip-line {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  35% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 0.85;
+  }
+  70% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
+.hero-drip-line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(to bottom, var(--ink-espresso), transparent);
+  animation: drip-line 2.2s var(--ease-editorial) infinite;
+}
+
+/* KVART-inspired rotating stamp seal */
+@keyframes stamp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.editorial-stamp {
+  animation: stamp-spin 20s linear infinite;
+}
+
+/* KVART-inspired wipe-fill row hover (.menu__row) */
+.kvart-row {
+  position: relative;
+  isolation: isolate;
+  transition: color 420ms var(--ease-editorial);
+}
+
+.kvart-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ink-espresso);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 450ms var(--ease-editorial);
+}
+
+.kvart-row:hover {
+  color: var(--bg-ivory);
+}
+
+.kvart-row:hover::before {
+  transform: scaleY(1);
+  transform-origin: top;
+}
+
+.kvart-row .kvart-row-left {
+  transition: transform 450ms var(--ease-editorial);
+}
+
+.kvart-row .kvart-row-right {
+  transition: transform 450ms var(--ease-editorial), color 420ms var(--ease-editorial);
+}
+
+.kvart-row:hover .kvart-row-left {
+  transform: translateX(10px);
+}
+
+.kvart-row:hover .kvart-row-right {
+  transform: translateX(-10px);
+  color: #EAE2D4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -76,5 +175,10 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .preloader-wave,
+  .hero-drip-line,
+  .editorial-stamp {
+    animation: none !important;
   }
 }

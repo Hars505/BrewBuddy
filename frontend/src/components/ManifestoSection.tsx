@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { LandingData } from "../types/storefront";
-import { REVEAL_TRANSITION } from "../utils/motion";
+import { EDITORIAL_EASE, REVEAL_TRANSITION } from "../utils/motion";
 
 interface ManifestoSectionProps {
   landing: LandingData;
@@ -14,30 +14,42 @@ export function ManifestoSection({ landing }: ManifestoSectionProps) {
       aria-labelledby="manifesto-heading"
       className="border-b border-[#261E18]/12 py-16 sm:py-24"
     >
-      <motion.div
-        initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={prefersReduced ? { duration: 0 } : REVEAL_TRANSITION}
-        className="max-w-[1160px] mx-auto px-4 sm:px-8"
-      >
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8">
         <div className="flex items-center gap-4 mb-8">
           <span className="text-xs text-[#75695D] tabular-nums">{landing.manifestoNumber}</span>
-          <span className="h-px flex-1 bg-[#261E18]/12" aria-hidden="true" />
+          <motion.span
+            initial={prefersReduced ? false : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
+            className="h-px flex-1 bg-[#261E18]/14 origin-left"
+            aria-hidden="true"
+          />
         </div>
 
         <div className="max-w-[760px] space-y-6">
-          <h2
-            id="manifesto-heading"
-            className="font-display text-[36px] sm:text-[50px] md:text-[58px] leading-[1.06] tracking-[-0.02em] font-normal text-[#261E18]"
-          >
-            {landing.manifestoHeadline}
+          <h2 id="manifesto-heading" className="overflow-hidden">
+            <motion.span
+              initial={prefersReduced ? false : { y: "100%", opacity: 0 }}
+              whileInView={{ y: "0%", opacity: 1 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
+              className="block font-display text-[36px] sm:text-[50px] md:text-[58px] leading-[1.06] tracking-[-0.02em] font-normal text-[#261E18]"
+            >
+              {landing.manifestoHeadline}
+            </motion.span>
           </h2>
-          <p className="text-sm sm:text-base text-[#75695D] max-w-[48ch] leading-relaxed">
+          <motion.p
+            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ ...REVEAL_TRANSITION, delay: prefersReduced ? 0 : 0.12 }}
+            className="text-sm sm:text-base text-[#75695D] max-w-[48ch] leading-relaxed"
+          >
             {landing.manifestoBody}
-          </p>
+          </motion.p>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

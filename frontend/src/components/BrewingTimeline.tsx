@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import type { LandingData } from "../types/storefront";
 import { CROSSFADE_TRANSITION } from "../utils/motion";
@@ -8,6 +8,7 @@ interface BrewingTimelineProps {
 }
 
 export function BrewingTimeline({ landing }: BrewingTimelineProps) {
+  const prefersReduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -17,6 +18,7 @@ export function BrewingTimeline({ landing }: BrewingTimelineProps) {
   });
 
   const lineScaleX = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
+  const photoParallaxY = useTransform(scrollYProgress, [0, 1], [14, -14]);
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     if (latest < 0.35) setActiveIndex(0);
@@ -48,7 +50,7 @@ export function BrewingTimeline({ landing }: BrewingTimelineProps) {
         <div className="hidden md:block space-y-8">
           <div className="relative h-px w-full bg-[#261E18]/15" aria-hidden="true">
             <motion.div
-              style={{ scaleX: lineScaleX }}
+              style={{ scaleX: prefersReduced ? 1 : lineScaleX }}
               className="h-full w-full bg-[#40513D] origin-left"
             />
           </div>
@@ -78,28 +80,33 @@ export function BrewingTimeline({ landing }: BrewingTimelineProps) {
           {activeStage && (
             <div className="grid grid-cols-12 gap-8 items-center pt-4">
               <div className="col-span-7 overflow-hidden bg-[#EAE2D4] aspect-[3/2]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={activeStage.id}
-                    src={activeStage.imageUrl}
-                    alt={`${activeStage.step}: ${activeStage.title}`}
-                    width={720}
-                    height={480}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={CROSSFADE_TRANSITION}
-                    className="w-full h-full object-cover"
-                  />
-                </AnimatePresence>
+                <motion.div
+                  style={{ y: prefersReduced ? 0 : photoParallaxY }}
+                  className="w-full h-full"
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={activeStage.id}
+                      src={activeStage.imageUrl}
+                      alt={`${activeStage.step}: ${activeStage.title}`}
+                      width={720}
+                      height={480}
+                      initial={prefersReduced ? false : { opacity: 0, scale: 1.03 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={prefersReduced ? undefined : { opacity: 0 }}
+                      transition={CROSSFADE_TRANSITION}
+                      className="w-full h-full object-cover"
+                    />
+                  </AnimatePresence>
+                </motion.div>
               </div>
               <div className="col-span-5 min-h-[110px] flex flex-col justify-center">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeStage.id}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
                     transition={CROSSFADE_TRANSITION}
                     className="space-y-2"
                   >
@@ -120,7 +127,7 @@ export function BrewingTimeline({ landing }: BrewingTimelineProps) {
           {landing.processStages.map((stage) => (
             <motion.li
               key={stage.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={CROSSFADE_TRANSITION}

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { OfferConfig, ProductData, RegionCode } from "../types/storefront";
 import { CROSSFADE_TRANSITION } from "../utils/motion";
 import { computeOfferCheckout } from "../utils/offerDate";
@@ -33,6 +33,7 @@ export function ProductSelector({
   onRegionChange,
   onAddPack,
 }: ProductSelectorProps) {
+  const prefersReduced = useReducedMotion();
   const aePricing = region === "AE" ? product?.regionalPricing?.AE : undefined;
   const unitPrice = aePricing ? aePricing.price : (product?.priceInr ?? 590);
   const unitMrp = aePricing ? aePricing.mrp : (product?.mrpInr ?? 650);
@@ -50,7 +51,7 @@ export function ProductSelector({
       className="border-b border-[#261E18]/12 py-16 sm:py-24"
     >
       <div className="max-w-[1160px] mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-        {/* Left: Title + Simple Tabbed Selector */}
+        {/* Left: Title + Tabbed Selector + Rotating Editorial Seal */}
         <div className="md:col-span-4 space-y-6">
           <h2
             id="menu-heading"
@@ -89,22 +90,44 @@ export function ProductSelector({
             })}
           </div>
 
-          <div className="flex items-center gap-2 pt-2">
-            {(["IN", "AE"] as RegionCode[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={region === code}
-                onClick={() => onRegionChange(code)}
-                className={`px-2.5 py-1 text-[11px] border transition-colors duration-200 ${
-                  region === code
-                    ? "bg-[#40513D] border-[#40513D] text-[#F3EEE5]"
-                    : "border-[#261E18]/20 text-[#75695D] hover:text-[#261E18]"
-                }`}
-              >
-                {code === "IN" ? "India · ₹" : "Dubai · AED"}
-              </button>
-            ))}
+          <div className="flex items-center justify-between gap-4 pt-2">
+            <div className="flex items-center gap-2">
+              {(["IN", "AE"] as RegionCode[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={region === code}
+                  onClick={() => onRegionChange(code)}
+                  className={`px-2.5 py-1 text-[11px] border transition-colors duration-200 ${
+                    region === code
+                      ? "bg-[#40513D] border-[#40513D] text-[#F3EEE5]"
+                      : "border-[#261E18]/20 text-[#75695D] hover:text-[#261E18]"
+                  }`}
+                >
+                  {code === "IN" ? "India · ₹" : "Dubai · AED"}
+                </button>
+              ))}
+            </div>
+
+            {/* KVART-inspired rotating circular stamp */}
+            <svg
+              viewBox="0 0 120 120"
+              className="hidden md:block w-20 h-20 text-[#75695D] editorial-stamp shrink-0"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id="stamp-circle"
+                  d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                />
+              </defs>
+              <text fill="currentColor" fontSize="9.2" letterSpacing="2.4">
+                <textPath href="#stamp-circle">
+                  CHIKMAGALUR • 16H COLD STEEP •
+                </textPath>
+              </text>
+              <circle cx="60" cy="60" r="3.5" fill="#B66D42" />
+            </svg>
           </div>
         </div>
 
@@ -119,9 +142,9 @@ export function ProductSelector({
                   alt={`${product.name} ${product.packSize}`}
                   width={560}
                   height={680}
-                  initial={{ opacity: 0 }}
+                  initial={prefersReduced ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0 }}
                   transition={CROSSFADE_TRANSITION}
                   className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]"
                 />
@@ -137,9 +160,9 @@ export function ProductSelector({
               <AnimatePresence mode="wait">
                 <motion.div
                   key={product.id}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
                   transition={CROSSFADE_TRANSITION}
                   className="space-y-2"
                 >

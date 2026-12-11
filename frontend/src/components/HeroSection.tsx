@@ -17,35 +17,36 @@ export function HeroSection({ landing, featuredProduct, region }: HeroSectionPro
   const packSize = featuredProduct?.packSize ?? "6 × 200 ml";
 
   return (
-    <section id="hero" className="border-b border-[#261E18]/12">
+    <section id="hero" className="relative border-b border-[#261E18]/12">
       <div className="max-w-[1160px] mx-auto px-4 sm:px-8 pt-6 pb-12 sm:pt-10 sm:pb-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-          {/* ~45% left editorial area */}
+          {/* ~45% left editorial area with masked baseline text reveal */}
           <div className="md:col-span-5 space-y-5">
-            <h1 className="font-display text-[48px] sm:text-[62px] lg:text-[72px] leading-[1.0] tracking-[-0.02em] font-normal text-[#261E18]">
+            <h1 className="font-display text-[48px] sm:text-[62px] lg:text-[72px] leading-[1.02] tracking-[-0.02em] font-normal text-[#261E18]">
               {landing.heroHeadlineLines.map((line, idx) => (
-                <motion.span
-                  key={line}
-                  initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.55,
-                    ease: EDITORIAL_EASE,
-                    delay: prefersReduced ? 0 : 0.05 + idx * 0.1,
-                  }}
-                  className="block"
-                >
-                  {line}
-                </motion.span>
+                <span key={line} className="block overflow-hidden pb-1">
+                  <motion.span
+                    initial={prefersReduced ? false : { y: "105%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{
+                      duration: 0.7,
+                      ease: EDITORIAL_EASE,
+                      delay: prefersReduced ? 0 : 0.12 + idx * 0.12,
+                    }}
+                    className="block"
+                  >
+                    {line}
+                  </motion.span>
+                </span>
               ))}
             </h1>
 
             <motion.p
-              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 ...REVEAL_TRANSITION,
-                delay: prefersReduced ? 0 : 0.22,
+                delay: prefersReduced ? 0 : 0.34,
               }}
               className="text-sm sm:text-base text-[#75695D] max-w-[34ch] leading-relaxed"
             >
@@ -53,11 +54,11 @@ export function HeroSection({ landing, featuredProduct, region }: HeroSectionPro
             </motion.p>
 
             <motion.div
-              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 ...REVEAL_TRANSITION,
-                delay: prefersReduced ? 0 : 0.34,
+                delay: prefersReduced ? 0 : 0.44,
               }}
               className="pt-2 space-y-3"
             >
@@ -91,6 +92,12 @@ export function HeroSection({ landing, featuredProduct, region }: HeroSectionPro
               />
             </motion.div>
           </div>
+        </div>
+
+        {/* KVART-inspired drip scroll indicator */}
+        <div className="hidden md:flex flex-col items-center gap-2 pt-8 text-[#75695D]" aria-hidden="true">
+          <span className="text-[10px] tracking-[0.18em] uppercase">Scroll</span>
+          <span className="hero-drip-line" />
         </div>
       </div>
     </section>

@@ -1,6 +1,8 @@
 import { MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
 import { AnnouncementBar } from "./components/AnnouncementBar";
+import { CustomCursor } from "./components/CustomCursor";
+import { Preloader } from "./components/Preloader";
 import { BrewBuddyDrawer } from "./components/BrewBuddyDrawer";
 import { BrewingTimeline } from "./components/BrewingTimeline";
 import { CartDrawer } from "./components/CartDrawer";
@@ -130,6 +132,8 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F3EEE5] text-[#261E18]">
+        <Preloader />
+        <CustomCursor />
         <a
           href="#menu"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#261E18] focus:text-[#F3EEE5] focus:px-3 focus:py-2 text-xs"
