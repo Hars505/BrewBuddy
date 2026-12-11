@@ -1,41 +1,34 @@
 {
-  "heroHeadline": "Sixteen hours of cold patience.",
-  "heroBody": "Single-origin Chikmagalur Arabica steeped at 2–6°C—never scorched, never bitter, bottled fresh with zero added sugar.",
-  "primaryCta": "Shop the 6-Pack",
-  "secondaryCta": "Ask Brew Buddy",
-  "originMetrics": [
-    { "value": "1,150 m", "label": "Chikmagalur estate elevation" },
-    { "value": "16 hrs", "label": "Slow cold-water extraction" },
-    { "value": "60%", "label": "Lower perceived acidity" },
-    { "value": "2–6°C", "label": "Unbroken chilled dispatch" }
+  "eyebrow": "CHIKMAGALUR · SLOW COLD BREW",
+  "heroImageUrl": "/images/hero-cold-brew.png",
+  "heroHeadlineLines": ["Cold brew.", "No rush."],
+  "heroBody": "Single-origin Arabica, steeped for 16 hours.",
+  "heroCtaPrefix": "Shop the 6-pack",
+  "heroStats": [
+    { "value": "16 hours", "label": "slow cold extraction" },
+    { "value": "0 g", "label": "added sugar" },
+    { "value": "~150 mg", "label": "caffeine per 200 ml bottle" }
   ],
-  "ritualTitle": "How cold steep changes everything in the glass",
-  "ritualSubtitle": "Scroll through the extraction cycle—time replaces heat so cacao sweetness comes forward without harsh bitterness.",
-  "ritualStages": [
+  "processTitle": "Good coffee\ntakes time.",
+  "processStages": [
     {
-      "hour": "Hour 00",
-      "title": "Coarse-ground 1:8 steep",
-      "detail": "Medium-dark Arabica beans are ground coarse and immersed in RO-purified cold water—leaving bitter tannins behind."
+      "id": "roast",
+      "label": "Roast",
+      "caption": "Medium-dark Chikmagalur Arabica roasted in small batches and ground coarse to leave harsh bitterness behind.",
+      "imageUrl": "/images/stage-roast.png"
     },
     {
-      "hour": "Hour 08",
-      "title": "Slow aromatic bloom",
-      "detail": "Halfway through the chilled steep, toasted cacao and hazelnut volatiles infuse smoothly without thermal oxidation."
+      "id": "steep",
+      "label": "Steep · 16h",
+      "caption": "Immersed 1:8 in RO-purified cold water for sixteen unhurried hours so natural cacao sweetness blooms.",
+      "imageUrl": "/images/stage-steep.png"
     },
     {
-      "hour": "Hour 16",
-      "title": "Double-filtered & cold-sealed",
-      "detail": "Micro-strained into 200 ml grab-and-go bottles and held at 2–6°C for a 60-day chilled shelf life unopened."
+      "id": "bottle",
+      "label": "Bottle",
+      "caption": "Double-filtered and cold-sealed into 200 ml amber glass bottles held continuously at 2–6°C.",
+      "imageUrl": "/images/stage-bottle.png"
     }
   ],
-  "tastingNotes": [
-    "Roasted Cacao",
-    "Dark Caramel",
-    "Zero Added Sugar",
-    "150 mg Natural Caffeine",
-    "Chikmagalur Arabica",
-    "Ready in 5 Seconds"
-  ],
-  "bridgeTitle": "Choose your 6-pack below",
-  "bridgeBody": "Swap cleanly between Classic and Hazelnut—every product spec, ingredient, FAQ, and active offer updates live from JSON."
+  "selectorTitle": "Find your brew."
 }

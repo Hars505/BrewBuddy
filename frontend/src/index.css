@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --bg-cream: #FAF6F0;
-  --surface-warm: #F3ECE2;
-  --ink-espresso: #1C1410;
-  --ink-muted: #5C4D43;
+  --bg-ivory: #F5EFE6;
+  --bg-ivory-soft: #FAF6F0;
+  --surface-stone: #EDE4D6;
+  --ink-espresso: #1F1915;
+  --ink-muted: #6D6259;
+  --accent-olive: #464E39;
+  --accent-olive-hover: #383F2D;
   --accent-terracotta: #C86D3B;
-  --border-warm: #E5D9CA;
-  --roast-obsidian: #120B08;
+  --hairline: #E2D7C8;
 }
 
 html {
-  background-color: var(--bg-cream);
+  background-color: var(--bg-ivory);
   color: var(--ink-espresso);
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg-cream);
+  background-color: var(--bg-ivory);
   color: var(--ink-espresso);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   margin: 0;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(200, 109, 59, 0.16);
+  -webkit-tap-highlight-color: rgba(70, 78, 57, 0.14);
 }
 
 ::selection {
-  background-color: rgba(200, 109, 59, 0.22);
+  background-color: rgba(200, 109, 59, 0.2);
   color: var(--ink-espresso);
 }
 
@@ -44,34 +46,26 @@ a {
   touch-action: manipulation;
 }
 
-/* Scroll-triggered editorial arrivals */
-.reveal-item {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition:
-    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+.link-underline {
+  position: relative;
 }
 
-.reveal-item[data-visible="true"] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Gentle continuous horizontal tasting marquee */
-@keyframes tasting-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: tasting-marquee 26s linear infinite;
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,14 +76,5 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .reveal-item {
-    opacity: 1;
-    transform: none;
-  }
-  .marquee-track {
-    animation: none;
-    flex-wrap: wrap;
-    width: auto;
   }
 }

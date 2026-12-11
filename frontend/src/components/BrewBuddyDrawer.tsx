@@ -1,6 +1,8 @@
-import { Coffee, Send, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Send, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import type { ChatResponse, RegionCode } from "../types/storefront";
+import { DRAWER_TRANSITION } from "../utils/motion";
 
 interface ChatMessage {
   id: string;
@@ -37,16 +39,14 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
     {
       id: "welcome",
       role: "assistant",
-      text: "Hi! Ask Brew Buddy about storage, brewing, caffeine, offers, or order status.",
+      text: "Ask Brew Buddy about storage, brewing, caffeine, offers, or order status.",
     },
   ]);
 
   useEffect(() => {
     if (!open) return;
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onOpenChange(false);
-      }
+      if (e.key === "Escape") onOpenChange(false);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -54,19 +54,13 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
 
   const replyMetas = messages.flatMap((m) => (m.meta ? [m.meta] : []));
   const totalSpentInr = replyMetas.reduce((acc, m) => acc + m.cost_inr, 0);
-  const baselineEstimateInr = replyMetas.length * BASELINE_AVG_COST_INR;
-  const savedInr = Math.max(0, baselineEstimateInr - totalSpentInr);
+  const savedInr = Math.max(0, replyMetas.length * BASELINE_AVG_COST_INR - totalSpentInr);
 
   async function submitQuestion(rawQuestion: string) {
     const question = rawQuestion.trim();
     if (!question || loading) return;
 
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
-      role: "user",
-      text: question,
-    };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: question }]);
     setInput("");
     setLoading(true);
 
@@ -80,11 +74,7 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
       if (!resp.ok) {
         setMessages((prev) => [
           ...prev,
-          {
-            id: `e-${Date.now()}`,
-            role: "error",
-            text: data.error || "Could not reach Brew Buddy right now. Try again.",
-          },
+          { id: `e-${Date.now()}`, role: "error", text: data.error || "Could not reach Brew Buddy." },
         ]);
         return;
       }
@@ -92,21 +82,12 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
       const chat = data as ChatResponse;
       setMessages((prev) => [
         ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          text: chat.answer,
-          meta: chat,
-        },
+        { id: `a-${Date.now()}`, role: "assistant", text: chat.answer, meta: chat },
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        {
-          id: `e-${Date.now()}`,
-          role: "error",
-          text: "Network error reaching /api/chat. Start server.py on port 8000.",
-        },
+        { id: `e-${Date.now()}`, role: "error", text: "Network error reaching /api/chat." },
       ]);
     } finally {
       setLoading(false);
@@ -119,37 +100,38 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
   }
 
   return (
-    <>
-      {!open && (
-        <button
-          type="button"
-          onClick={() => onOpenChange(true)}
-          aria-label="Open Brew Buddy AI chat"
-          className="fixed bottom-4 right-4 z-40 min-h-[48px] px-4 rounded-full bg-[#1C1410] hover:bg-[#32241D] text-[#FAF6F0] shadow-lg flex items-center gap-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C86D3B]"
-        >
-          <Coffee className="w-4 h-4 text-[#E69A6B]" aria-hidden="true" />
-          <span>Brew Buddy</span>
-        </button>
-      )}
-
+    <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-[#1C1410]/40 flex items-end justify-center"
+          className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
           aria-modal="true"
           aria-labelledby="brew-buddy-title"
         >
-          <div className="w-full max-w-[430px] max-h-[82vh] bg-[#FAF6F0] border-t border-x border-[#E5D9CA] rounded-t-2xl shadow-2xl flex flex-col overscroll-contain">
-            <header className="px-4 py-3 border-b border-[#E5D9CA] bg-[#F3ECE2] rounded-t-2xl flex items-center justify-between gap-2">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={DRAWER_TRANSITION}
+            onClick={() => onOpenChange(false)}
+            className="fixed inset-0 bg-[#1F1915]/25"
+            aria-hidden="true"
+          />
+
+          <motion.aside
+            initial={{ opacity: 0, x: 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 28 }}
+            transition={DRAWER_TRANSITION}
+            className="relative z-10 w-full max-w-[400px] h-full bg-[#F5EFE6] border-l border-[#E2D7C8] flex flex-col"
+          >
+            <header className="px-5 py-4 border-b border-[#E2D7C8] flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <Coffee className="w-4 h-4 shrink-0 text-[#C86D3B]" aria-hidden="true" />
-                  <h2 id="brew-buddy-title" className="text-sm font-bold text-[#1C1410] truncate">
-                    Brew Buddy ({region})
-                  </h2>
-                </div>
+                <h2 id="brew-buddy-title" className="font-display text-lg font-medium text-[#1F1915] truncate">
+                  Brew Buddy ({region})
+                </h2>
                 {replyMetas.length > 0 && (
-                  <p className="text-[10px] text-[#5C4D43] tabular-nums mt-0.5 truncate">
+                  <p className="text-[11px] text-[#6D6259] tabular-nums mt-0.5 truncate">
                     {replyMetas.length} {replyMetas.length === 1 ? "reply" : "replies"} · ₹{totalSpentInr.toFixed(4)} spent · ₹{savedInr.toFixed(3)} saved vs baseline
                   </p>
                 )}
@@ -158,48 +140,45 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
                 type="button"
                 onClick={() => onOpenChange(false)}
                 aria-label="Close Brew Buddy drawer"
-                className="w-9 h-9 shrink-0 rounded-full hover:bg-[#E5D9CA] flex items-center justify-center text-[#1C1410] focus-visible:outline-2 focus-visible:outline-[#C86D3B]"
+                className="p-2 -mr-2 text-[#4A4039] hover:text-[#1F1915] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#464E39]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </header>
 
-            <div className="px-4 pt-2.5 pb-1 flex flex-wrap gap-1.5 border-b border-[#EFE6DA]">
+            <div className="px-5 py-2.5 flex flex-wrap gap-1.5 border-b border-[#E2D7C8]">
               {SAMPLE_PROMPTS_BY_REGION[region].map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => void submitQuestion(q)}
                   disabled={loading}
-                  className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white border border-[#E5D9CA] text-[#453830] hover:border-[#C86D3B] disabled:opacity-50"
+                  className="text-[11px] px-2.5 py-1 border border-[#D9CEBF] bg-[#FAF6F0] text-[#4A4039] hover:border-[#1F1915] transition-colors duration-200 disabled:opacity-50"
                 >
                   {q}
                 </button>
               ))}
             </div>
 
-            <div
-              aria-live="polite"
-              className="flex-1 overflow-y-auto px-4 py-3 space-y-3 overscroll-contain"
-            >
+            <div aria-live="polite" className="flex-1 overflow-y-auto px-5 py-4 space-y-3 overscroll-contain">
               {messages.map((m) => (
                 <div
                   key={m.id}
                   className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed break-words ${
+                    className={`max-w-[88%] px-3.5 py-2.5 text-xs leading-relaxed break-words ${
                       m.role === "user"
-                        ? "bg-[#1C1410] text-[#FAF6F0]"
+                        ? "bg-[#1F1915] text-[#FAF6F0]"
                         : m.role === "error"
-                        ? "bg-[#FBEAE5] text-[#8B2E17] border border-[#E6B8AA]"
-                        : "bg-white text-[#1C1410] border border-[#E5D9CA]"
+                        ? "bg-[#F7E5DF] text-[#7D2B17] border border-[#DFB6AA]"
+                        : "bg-[#FAF6F0] text-[#1F1915] border border-[#E2D7C8]"
                     }`}
                   >
                     {m.text}
                   </div>
                   {m.meta && (
-                    <p className="mt-1 px-1 text-[10px] text-[#5C4D43] tabular-nums break-words max-w-full">
+                    <p className="mt-1 text-[10px] text-[#6D6259] tabular-nums break-words max-w-full">
                       {m.meta.route} · {m.meta.model} ·{" "}
                       {m.meta.input_tokens + m.meta.output_tokens} tok · ₹
                       {m.meta.cost_inr.toFixed(4)}
@@ -207,14 +186,12 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
                   )}
                 </div>
               ))}
-              {loading && (
-                <p className="text-xs text-[#5C4D43]">Brew Buddy is checking…</p>
-              )}
+              {loading && <p className="text-xs text-[#6D6259]">Checking…</p>}
             </div>
 
             <form
               onSubmit={handleFormSubmit}
-              className="p-3 border-t border-[#E5D9CA] bg-white flex items-center gap-2"
+              className="p-4 border-t border-[#E2D7C8] bg-[#FAF6F0] flex items-center gap-2"
             >
               <label htmlFor="brew-buddy-input" className="sr-only">
                 Ask Brew Buddy
@@ -227,20 +204,20 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about storage, brewing, orders…"
-                className="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl bg-[#FAF6F0] border border-[#D8C8B6] text-sm text-[#1C1410] placeholder:text-[#7A6A5E] focus-visible:outline-2 focus-visible:outline-[#C86D3B]"
+                className="flex-1 min-w-0 min-h-[42px] px-3 bg-[#F5EFE6] border border-[#D9CEBF] text-sm text-[#1F1915] placeholder:text-[#7A6E65] focus-visible:outline-2 focus-visible:outline-[#464E39]"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Send question"
-                className="min-w-[42px] min-h-[42px] rounded-xl bg-[#C86D3B] hover:bg-[#AE592B] disabled:opacity-50 text-white flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1410]"
+                className="min-w-[42px] min-h-[42px] bg-[#464E39] hover:bg-[#383F2D] disabled:opacity-50 text-[#FAF6F0] flex items-center justify-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#1F1915]"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>
             </form>
-          </div>
+          </motion.aside>
         </div>
       )}
-    </>
+    </AnimatePresence>
   );
 }

@@ -1,4 +1,3 @@
-import { Tag } from "lucide-react";
 import type { OfferConfig, RegionCode } from "../types/storefront";
 import { isOfferActive } from "../utils/offerDate";
 
@@ -17,15 +16,12 @@ export function OfferBanner({ offer, effectiveDate, region }: OfferBannerProps) 
     <div
       role="region"
       aria-label="Active promotional offer"
-      className="bg-[#1C1410] text-[#FAF6F0] px-4 py-2.5 text-center border-b border-[#3A2B22]"
+      className="bg-[#1F1915] text-[#FAF6F0] px-4 py-2 text-center"
     >
-      <div className="max-w-[430px] mx-auto flex items-center justify-center gap-2 text-xs leading-snug">
-        <Tag className="w-3.5 h-3.5 shrink-0 text-[#E69A6B]" aria-hidden="true" />
-        <p className="min-w-0 break-words">
-          <span className="font-semibold tracking-tight">{offer.bannerText}</span>
-          <span className="text-[#D9CBBF]"> · {offer.subtext}</span>
-        </p>
-      </div>
+      <p className="max-w-[1120px] mx-auto text-[11px] sm:text-xs tracking-[0.02em] leading-snug">
+        {offer.bannerText}
+        <span className="text-[#D4C7B9]"> · Orders above ₹{offer.minOrderInr ?? 499}</span>
+      </p>
     </div>
   );
 }

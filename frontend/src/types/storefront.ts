@@ -87,27 +87,31 @@ export interface ChatResponse {
   latency_s: number;
 }
 
-export interface LandingMetric {
+export interface HeroStat {
   value: string;
   label: string;
 }
 
-export interface RitualStage {
-  hour: string;
-  title: string;
-  detail: string;
+export interface ProcessStage {
+  id: string;
+  label: string;
+  caption: string;
+  imageUrl: string;
 }
 
 export interface LandingData {
-  heroHeadline: string;
+  eyebrow: string;
+  heroImageUrl: string;
+  heroHeadlineLines: string[];
   heroBody: string;
-  primaryCta: string;
-  secondaryCta: string;
-  originMetrics: LandingMetric[];
-  ritualTitle: string;
-  ritualSubtitle: string;
-  ritualStages: RitualStage[];
-  tastingNotes: string[];
-  bridgeTitle: string;
-  bridgeBody: string;
+  heroCtaPrefix: string;
+  heroStats: HeroStat[];
+  processTitle: string;
+  processStages: ProcessStage[];
+  selectorTitle: string;
+}
+
+export interface CartItem {
+  product: ProductData;
+  quantity: number;
 }
