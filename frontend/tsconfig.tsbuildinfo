@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/main.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/BenefitsGrid.tsx","./src/components/BrewBuddyDrawer.tsx","./src/components/FaqAccordion.tsx","./src/components/IngredientsAndPrep.tsx","./src/components/OfferBanner.tsx","./src/components/ProductBottleSvg.tsx","./src/components/ProductHero.tsx","./src/components/ProductSwitcher.tsx","./src/components/ReviewsSection.tsx","./src/types/storefront.ts","./src/utils/offerDate.ts"],"version":"5.9.3"}
