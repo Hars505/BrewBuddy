@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+import sys
+import time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import json
 import sys
+import time
 from pathlib import Path
 
 from llm_client import call_llm_with_meta
@@ -24,6 +30,8 @@ def judge_file(results_path: str, expected_path: str = "eval/expected.md") -> li
         res = call_llm_with_meta("You are a strict QA grader for Daily Brew.", prompt, tier="lite")
         verdict = res["text"]
         verdicts.append({"index": idx + 1, "question": row["question"], "verdict": verdict})
+        if idx < len(results) - 1:
+            time.sleep(2.5)
     return verdicts
 
 

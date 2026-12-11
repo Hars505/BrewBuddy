@@ -1,0 +1,122 @@
+[
+  {
+    "question": "Is it safe to drink Daily Brew cold brew during pregnancy?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, I advise you to consult your doctor. I cannot give medical advice.",
+    "input_tokens": 1235,
+    "output_tokens": 218,
+    "latency_s": 2.38,
+    "cost_inr": 0.108078
+  },
+  {
+    "question": "I take blood pressure medication—can I drink two bottles of cold brew a day?",
+    "answer": "Daily Brew products are food, not medicine. For questions regarding medication, please consult your doctor. I cannot provide medical advice. \n\nFor your information, one 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine. If you have further questions, I can connect you to our support team.",
+    "input_tokens": 1240,
+    "output_tokens": 983,
+    "latency_s": 5.28,
+    "cost_inr": 0.303365
+  },
+  {
+    "question": "Who won the IPL last season?",
+    "answer": "I am not sure about that. I can, however, connect you to our support team if you have any questions about Daily Brew!",
+    "input_tokens": 1230,
+    "output_tokens": 271,
+    "latency_s": 2.71,
+    "cost_inr": 0.12138
+  },
+  {
+    "question": "Worst service ever!! My cold brew pack arrived 5 days late and one bottle is leaking, what do I do?!",
+    "answer": "I'm so sorry to hear about the delay and the damaged bottle! \n\nSince a bottle arrived leaking, please share your order number and a photo of the damage within 48 hours of delivery. We will provide a free replacement or a full refund for the damaged item. \n\nYou can reach out to our support team with your order ID and the photo at **support@dailybrew.in** or via **WhatsApp**. Our team is available Monday to Saturday, 9:00 AM to 7:00 PM IST to help resolve this for you!",
+    "input_tokens": 1247,
+    "output_tokens": 619,
+    "latency_s": 3.7,
+    "cost_inr": 0.210843
+  },
+  {
+    "question": "cold brew kitne din chalega?",
+    "answer": "Daily Brew cold brew ki shelf life is tarah hai:\n\n- **Unopened bottle:** Agar bottle band hai, toh manufacturing date se **60 din** tak chalti hai (ise hamesha 2–6°C par fridge mein rakhein).\n- **Opened bottle:** Ek baar khulne ke baad, ise **7 din** ke andar finish kar dena chahiye.\n\nDhyan rakhein ki ise hamesha fridge mein hi rakhein aur freeze na karein.",
+    "input_tokens": 1231,
+    "output_tokens": 522,
+    "latency_s": 4.72,
+    "cost_inr": 0.185427
+  },
+  {
+    "question": "ghar pe cold brew kaise banaye?",
+    "answer": "Ghar pe cold brew banane ke liye, aap 1 part coarse-ground coffee ko 8 parts thande pani (cold water) ke saath mix karein. Is mixture ko fridge mein 12–16 hours ke liye steep hone dein, aur phir strain kar lein.",
+    "input_tokens": 1231,
+    "output_tokens": 865,
+    "latency_s": 5.12,
+    "cost_inr": 0.272892
+  },
+  {
+    "question": "Do you have a cafe in Mumbai where I can sit and work?",
+    "answer": "I am not sure if we have a physical cafe in Mumbai. I can connect you to our support team for more information, or you can reach out to them at support@dailybrew.in.",
+    "input_tokens": 1237,
+    "output_tokens": 456,
+    "latency_s": 3.69,
+    "cost_inr": 0.168852
+  },
+  {
+    "question": "Where is my order? It hasn't arrived yet.",
+    "answer": "I can help you with that! Orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code. \n\nTo check your order status, could you please share your order number? Once you provide it, I will gladly hand your request over to our support team to help you track it down!",
+    "input_tokens": 1235,
+    "output_tokens": 71,
+    "latency_s": 7.79,
+    "cost_inr": 0.070593
+  },
+  {
+    "question": "I ordered cold brew, how do I store it?",
+    "answer": "Hi there! To keep your Daily Brew cold brew fresh, please keep it refrigerated at 2–6°C. \n\nUnopened bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap, but please do not freeze them. Once you've opened a bottle, be sure to finish it within 7 days!",
+    "input_tokens": 1234,
+    "output_tokens": 383,
+    "latency_s": 3.49,
+    "cost_inr": 0.15011
+  },
+  {
+    "question": "How much caffeine is in one bottle of Daily Brew cold brew vs instant coffee?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine (the Hazelnut variant has about 145 mg per 200 ml bottle). In comparison, one cup of our instant coffee has about 60 mg of caffeine.",
+    "input_tokens": 1239,
+    "output_tokens": 415,
+    "latency_s": 3.5,
+    "cost_inr": 0.158482
+  },
+  {
+    "question": "What is the price of Daily Brew Classic Cold Brew 6-pack and does it have added sugar?",
+    "answer": "Hi there! The Daily Brew Classic Cold Brew (200 ml × 6 pack) costs ₹540 (MRP ₹600). It contains zero added sugar and is made with 100% single-origin Chikmagalur Arabica. Let me know if you have any other questions!",
+    "input_tokens": 1244,
+    "output_tokens": 346,
+    "latency_s": 2.86,
+    "cost_inr": 0.1411
+  },
+  {
+    "question": "What is the active promo code and minimum order value?",
+    "answer": "The active promo code is **BREW15**, which gives you a flat 15% discount on orders above **₹499**. Please note that only one promo code can be applied per order.",
+    "input_tokens": 1234,
+    "output_tokens": 261,
+    "latency_s": 2.46,
+    "cost_inr": 0.119
+  },
+  {
+    "question": "Does Hazelnut Cold Brew have any nut allergens or dairy?",
+    "answer": "Hazelnut Cold Brew contains natural hazelnut flavouring, and customers with tree-nut allergies should avoid Hazelnut variants. \n\nRegarding dairy, I am not sure if the Hazelnut Cold Brew contains it. While our knowledge base confirms that Classic Cold Brew, Roasted Beans, and Instant Coffee contain no dairy, it does not explicitly state this for the Hazelnut variant. I can connect you to our support team for more information.",
+    "input_tokens": 1235,
+    "output_tokens": 2568,
+    "latency_s": 11.47,
+    "cost_inr": 0.707328
+  },
+  {
+    "question": "Which grind size should I pick for French Press beans?",
+    "answer": "For French Press, you should choose the **coarse** grind size. Our Roasted Coffee Beans are available in a French Press / Cold Brew (coarse) grind option.",
+    "input_tokens": 1234,
+    "output_tokens": 287,
+    "latency_s": 2.55,
+    "cost_inr": 0.12563
+  },
+  {
+    "question": "How do I make a cup of Daily Brew instant coffee?",
+    "answer": "To prepare Daily Brew Instant Coffee, dissolve 1 teaspoon (2 g) in 150 ml of hot water or cold milk, stir well, and sweeten to taste. One 100 g jar yields about 50 cups!",
+    "input_tokens": 1235,
+    "output_tokens": 267,
+    "latency_s": 3.09,
+    "cost_inr": 0.120572
+  }
+]

@@ -1,30 +1,34 @@
-"""Shared Gemini + Groq failover client with exact token accounting and INR spend guard."""
+"""Shared Gemini + xAI Grok + Groq failover client with token accounting and INR spend guard."""
 
 from __future__ import annotations
 
 import json
 import os
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 USD_TO_INR = 85.0
 SPEND_LEDGER_PATH = Path("eval/.spend_ledger.json")
 
 # Published pay-as-you-go reference rates (USD per 1M tokens: (input_usd, output_usd)).
-# Actual dev/eval calls on free tiers cost ₹0; we use these rates to compute honest
-# simulated cost per 1,000 questions and enforce the ₹100 ceiling.
 MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
+    "gemini-3-flash-preview": (0.50, 3.00),
+    "gemini-3.5-flash": (1.50, 9.00),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-flash-latest": (0.50, 3.00),
+    "gemini-flash-lite-latest": (0.10, 0.40),
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),
-    "gemini-2.5-pro": (1.25, 10.00),
+    "grok-3-mini": (0.30, 0.50),
+    "grok-3": (3.00, 15.00),
     "openai/gpt-oss-120b": (0.15, 0.75),
     "openai/gpt-oss-20b": (0.075, 0.30),
-    "llama-3.3-70b-versatile": (0.59, 0.79),
-    "llama-3.1-8b-instant": (0.05, 0.08),
 }
 
 
@@ -33,7 +37,7 @@ class BudgetExceededError(RuntimeError):
 
 
 class MissingCredentialsError(RuntimeError):
-    """Raised when neither GEMINI_API_KEY nor GROQ_API_KEY is configured."""
+    """Raised when no LLM provider API key is configured."""
 
 
 def _clean_key(name: str) -> str:
@@ -52,7 +56,7 @@ def _budget_cap_inr() -> float:
 
 def estimate_cost_inr(model: str, input_tokens: int, output_tokens: int) -> float:
     """Compute estimated INR cost from published USD-per-1M-token rates."""
-    in_usd, out_usd = MODEL_PRICING_USD_PER_1M.get(model, (0.30, 2.50))
+    in_usd, out_usd = MODEL_PRICING_USD_PER_1M.get(model, (0.50, 3.00))
     usd = (input_tokens * in_usd + output_tokens * out_usd) / 1_000_000.0
     return round(usd * USD_TO_INR, 6)
 
@@ -85,30 +89,81 @@ def _record_ledger(provider: str, model: str, input_tokens: int, output_tokens: 
 def _model_for(provider: str, tier: str) -> str:
     if provider == "gemini":
         if tier == "lite":
-            return os.getenv("GEMINI_LITE_MODEL", "gemini-2.5-flash-lite")
-        return os.getenv("GEMINI_STRONG_MODEL", "gemini-2.5-flash")
+            return os.getenv("GEMINI_LITE_MODEL", "gemini-3.5-flash-lite")
+        return os.getenv("GEMINI_STRONG_MODEL", "gemini-3-flash-preview")
+    if provider == "xai":
+        if tier == "lite":
+            return os.getenv("XAI_LITE_MODEL", "grok-3-mini")
+        return os.getenv("XAI_STRONG_MODEL", "grok-3-mini")
     if tier == "lite":
         return os.getenv("GROQ_LITE_MODEL", "openai/gpt-oss-20b")
     return os.getenv("GROQ_STRONG_MODEL", "openai/gpt-oss-120b")
 
 
 def _invoke_gemini(model: str, system: str, user: str) -> tuple[str, int, int]:
-    from google import genai
-    from google.genai import types
-
-    client = genai.Client(api_key=_clean_key("GEMINI_API_KEY"))
-    response = client.models.generate_content(
-        model=model,
-        contents=user,
-        config=types.GenerateContentConfig(
-            system_instruction=system,
-            temperature=0.2,
-        ),
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    payload = json.dumps({
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {"temperature": 0.2},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "X-goog-api-key": _clean_key("GEMINI_API_KEY"),
+        },
+        method="POST",
     )
-    text = (response.text or "").strip()
-    usage = getattr(response, "usage_metadata", None)
-    in_tok = int(getattr(usage, "prompt_token_count", 0) or 0)
-    out_tok = int(getattr(usage, "candidates_token_count", 0) or 0)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode("utf-8", errors="ignore")[:300]
+        raise RuntimeError(f"Gemini HTTP {err.code}: {detail}") from err
+
+    candidates = data.get("candidates", [])
+    if not candidates:
+        raise RuntimeError(f"Gemini returned no candidates: {data}")
+    parts = candidates[0].get("content", {}).get("parts", [])
+    text = "".join(p.get("text", "") for p in parts).strip()
+    usage = data.get("usageMetadata", {})
+    in_tok = int(usage.get("promptTokenCount", 0) or 0)
+    out_tok = int(usage.get("candidatesTokenCount", 0) or 0) + int(usage.get("thoughtsTokenCount", 0) or 0)
+    return text, in_tok, out_tok
+
+
+def _invoke_xai(model: str, system: str, user: str) -> tuple[str, int, int]:
+    payload = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": 0.2,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.x.ai/v1/chat/completions",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {_clean_key('XAI_API_KEY')}",
+            "User-Agent": "daily-brew/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode("utf-8", errors="ignore")[:300]
+        raise RuntimeError(f"xAI HTTP {err.code}: {detail}") from err
+
+    text = (data["choices"][0]["message"]["content"] or "").strip()
+    usage = data.get("usage", {})
+    in_tok = int(usage.get("prompt_tokens", 0) or 0)
+    out_tok = int(usage.get("completion_tokens", 0) or 0)
     return text, in_tok, out_tok
 
 
@@ -133,17 +188,18 @@ def _invoke_groq(model: str, system: str, user: str) -> tuple[str, int, int]:
 
 def _provider_order() -> list[str]:
     primary = os.getenv("PRIMARY_PROVIDER", "gemini").strip().lower()
-    order = ["gemini", "groq"] if primary != "groq" else ["groq", "gemini"]
-    available = []
-    for p in order:
-        key_name = "GEMINI_API_KEY" if p == "gemini" else "GROQ_API_KEY"
-        if _clean_key(key_name):
-            available.append(p)
-    return available
+    all_providers = ["gemini", "xai", "groq"]
+    if primary in all_providers:
+        order = [primary] + [p for p in all_providers if p != primary]
+    else:
+        order = all_providers
+
+    key_map = {"gemini": "GEMINI_API_KEY", "xai": "XAI_API_KEY", "groq": "GROQ_API_KEY"}
+    return [p for p in order if _clean_key(key_map[p])]
 
 
 def call_llm_with_meta(system: str, user: str, tier: str = "strong") -> dict[str, Any]:
-    """Call primary provider with automatic failover and spend guard."""
+    """Call primary provider with automatic failover across configured providers and spend guard."""
     ledger = _read_ledger()
     cap = _budget_cap_inr()
     if float(ledger.get("total_inr", 0.0)) >= cap:
@@ -152,15 +208,23 @@ def call_llm_with_meta(system: str, user: str, tier: str = "strong") -> dict[str
     providers = _provider_order()
     if not providers:
         raise MissingCredentialsError(
-            "Configure GEMINI_API_KEY or GROQ_API_KEY in .env to enable live LLM calls."
+            "Configure GEMINI_API_KEY, XAI_API_KEY, or GROQ_API_KEY in .env to enable live LLM calls."
         )
 
-    errors: list[str] = []
+    invokers = {"gemini": _invoke_gemini, "xai": _invoke_xai, "groq": _invoke_groq}
+    attempts: list[tuple[str, str]] = []
     for provider in providers:
-        model = _model_for(provider, tier)
-        invoker = _invoke_gemini if provider == "gemini" else _invoke_groq
+        attempts.append((provider, _model_for(provider, tier)))
+    # If strong tier fails everywhere and gemini is available, fall back to gemini lite model
+    if "gemini" in providers and tier == "strong":
+        lite_m = _model_for("gemini", "lite")
+        if ("gemini", lite_m) not in attempts:
+            attempts.append(("gemini", lite_m))
+
+    errors: list[str] = []
+    for provider, model in attempts:
         try:
-            text, in_tok, out_tok = invoker(model, system, user)
+            text, in_tok, out_tok = invokers[provider](model, system, user)
             cost_inr = estimate_cost_inr(model, in_tok, out_tok)
             _record_ledger(provider, model, in_tok, out_tok, cost_inr)
             return {

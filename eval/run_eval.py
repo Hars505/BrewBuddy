@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import json
 import os
 import time
@@ -17,7 +21,7 @@ def load_questions(path: str = "eval/questions.txt") -> list[str]:
     return [q.strip() for q in Path(path).read_text(encoding="utf-8").splitlines() if q.strip()]
 
 
-def summarize_results(rows: list[dict[str, Any]], default_model: str = "gemini-2.5-flash") -> dict[str, float]:
+def summarize_results(rows: list[dict[str, Any]], default_model: str = "gemini-3-flash-preview") -> dict[str, float]:
     n = len(rows) or 1
     avg_in = round(sum(r.get("input_tokens", 0) for r in rows) / n, 1)
     avg_out = round(sum(r.get("output_tokens", 0) for r in rows) / n, 1)
@@ -37,9 +41,9 @@ def summarize_results(rows: list[dict[str, Any]], default_model: str = "gemini-2
     }
 
 
-def main(sleep_s: float = 1.5) -> None:
+def main(sleep_s: float = 4.5) -> None:
     questions = load_questions()
-    strong_model = os.getenv("GEMINI_STRONG_MODEL", "gemini-2.5-flash")
+    strong_model = os.getenv("GEMINI_STRONG_MODEL", "gemini-3-flash-preview")
 
     baseline_rows: list[dict[str, Any]] = []
     for idx, q in enumerate(questions):

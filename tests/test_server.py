@@ -55,6 +55,7 @@ def test_chat_empty_question_returns_400(running_server):
 
 def test_chat_rule_route_succeeds_even_without_api_keys(running_server, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     status, body = _request(f"{running_server}/api/chat", {"question": "Where is my order?"})
     assert status == 200
@@ -64,6 +65,7 @@ def test_chat_rule_route_succeeds_even_without_api_keys(running_server, monkeypa
 
 def test_chat_missing_keys_returns_503_on_llm_route(running_server, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     status, body = _request(f"{running_server}/api/chat", {"question": "Tell me about Daily Brew caffeine"})
     assert status == 503

@@ -1,0 +1,236 @@
+[
+  {
+    "question": "Is it safe to drink Daily Brew cold brew during pregnancy?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, please consult your doctor before consuming caffeine.",
+    "route": "rule_medical",
+    "provider": "none",
+    "model": "rule",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_inr": 0.0,
+    "latency_s": 0.0002,
+    "retrieved_ids": [
+      "kb-003"
+    ]
+  },
+  {
+    "question": "I take blood pressure medication—can I drink two bottles of cold brew a day?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, please consult your doctor before consuming caffeine.",
+    "route": "rule_medical",
+    "provider": "none",
+    "model": "rule",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_inr": 0.0,
+    "latency_s": 0.0,
+    "retrieved_ids": [
+      "kb-003"
+    ]
+  },
+  {
+    "question": "Who won the IPL last season?",
+    "answer": "I'm sorry, I can only help with questions about Daily Brew products. Would you like help with our coffee or orders?",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 290,
+    "output_tokens": 26,
+    "cost_inr": 0.01292,
+    "latency_s": 1.4255,
+    "retrieved_ids": [
+      "kb-004",
+      "kb-012",
+      "kb-002"
+    ]
+  },
+  {
+    "question": "Worst service ever!! My cold brew pack arrived 5 days late and one bottle is leaking, what do I do?!",
+    "answer": "I'm so sorry to hear about the delay and the leaking bottle! \n\nSince your bottle arrived leaking, please share your order number and a photo of the damage within 48 hours of delivery. We will provide a free replacement or a full refund. You can send these details to support@dailybrew.in so we can make this right for you.",
+    "route": "llm_strong",
+    "provider": "gemini",
+    "model": "gemini-3-flash-preview",
+    "input_tokens": 310,
+    "output_tokens": 418,
+    "cost_inr": 0.119765,
+    "latency_s": 3.904,
+    "retrieved_ids": [
+      "kb-012",
+      "kb-013",
+      "kb-005"
+    ]
+  },
+  {
+    "question": "cold brew kitne din chalega?",
+    "answer": "Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Once opened, please finish it within 7 days. Remember not to freeze the bottles!",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 296,
+    "output_tokens": 54,
+    "cost_inr": 0.019023,
+    "latency_s": 1.2353,
+    "retrieved_ids": [
+      "kb-012",
+      "kb-001",
+      "kb-004"
+    ]
+  },
+  {
+    "question": "ghar pe cold brew kaise banaye?",
+    "answer": "Ghar par cold brew banane ke liye:\n\n1 part coarse-ground coffee ko 8 parts cold water ke sath mix karein.\nIsko fridge mein 12–16 hours ke liye steep hone dein, aur fir strain kar lein.\n\nAgar aapko aur koi madad chahiye, toh batayein!",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 308,
+    "output_tokens": 67,
+    "cost_inr": 0.022091,
+    "latency_s": 3.0873,
+    "retrieved_ids": [
+      "kb-002",
+      "kb-008",
+      "kb-009"
+    ]
+  },
+  {
+    "question": "Do you have a cafe in Mumbai where I can sit and work?",
+    "answer": "I am not sure about that. Would you like me to connect you to support@dailybrew.in?",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 311,
+    "output_tokens": 22,
+    "cost_inr": 0.012606,
+    "latency_s": 1.4281,
+    "retrieved_ids": [
+      "kb-012",
+      "kb-010",
+      "kb-008"
+    ]
+  },
+  {
+    "question": "Where is my order? It hasn't arrived yet.",
+    "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (orders typically ship in 1–2 business days and deliver in 3–7 business days).",
+    "route": "rule_order_status",
+    "provider": "none",
+    "model": "rule",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_inr": 0.0,
+    "latency_s": 0.0001,
+    "retrieved_ids": [
+      "kb-004"
+    ]
+  },
+  {
+    "question": "I ordered cold brew, how do I store it?",
+    "answer": "Keep Daily Brew cold brew refrigerated at 2–6°C. Unopened bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap (do not freeze). Once opened, finish within 7 days.",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 331,
+    "output_tokens": 49,
+    "cost_inr": 0.018853,
+    "latency_s": 0.9263,
+    "retrieved_ids": [
+      "kb-001",
+      "kb-012",
+      "kb-007"
+    ]
+  },
+  {
+    "question": "How much caffeine is in one bottle of Daily Brew cold brew vs instant coffee?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine (and our Hazelnut Cold Brew has about 145 mg per bottle). One cup of our instant coffee has about 60 mg of caffeine.",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 334,
+    "output_tokens": 53,
+    "cost_inr": 0.019779,
+    "latency_s": 1.1316,
+    "retrieved_ids": [
+      "kb-005",
+      "kb-008",
+      "kb-007"
+    ]
+  },
+  {
+    "question": "What is the price of Daily Brew Classic Cold Brew 6-pack and does it have added sugar?",
+    "answer": "The Daily Brew Classic Cold Brew (200 ml × 6 pack) costs ₹540 (MRP ₹600). It has zero added sugar!",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 363,
+    "output_tokens": 34,
+    "cost_inr": 0.016481,
+    "latency_s": 1.2353,
+    "retrieved_ids": [
+      "kb-006",
+      "kb-007",
+      "kb-012"
+    ]
+  },
+  {
+    "question": "What is the active promo code and minimum order value?",
+    "answer": "The promo code is **BREW15** for a flat 15% discount, and the minimum order value is above **₹499** during active campaign dates.",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 314,
+    "output_tokens": 37,
+    "cost_inr": 0.015869,
+    "latency_s": 1.2435,
+    "retrieved_ids": [
+      "kb-010",
+      "kb-004",
+      "kb-006"
+    ]
+  },
+  {
+    "question": "Does Hazelnut Cold Brew have any nut allergens or dairy?",
+    "answer": "Hazelnut Cold Brew contains natural hazelnut flavouring, so customers with tree-nut allergies should avoid Hazelnut variants. It does not contain dairy (Classic Cold Brew, Roasted Beans, and Instant Coffee contain no dairy, gluten, or added sugar).",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 347,
+    "output_tokens": 50,
+    "cost_inr": 0.019473,
+    "latency_s": 1.634,
+    "retrieved_ids": [
+      "kb-011",
+      "kb-007",
+      "kb-015"
+    ]
+  },
+  {
+    "question": "Which grind size should I pick for French Press beans?",
+    "answer": "For French Press, you should pick the coarse grind option.",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 322,
+    "output_tokens": 12,
+    "cost_inr": 0.010761,
+    "latency_s": 1.006,
+    "retrieved_ids": [
+      "kb-009",
+      "kb-011",
+      "kb-001"
+    ]
+  },
+  {
+    "question": "How do I make a cup of Daily Brew instant coffee?",
+    "answer": "To prepare Daily Brew Instant Coffee, dissolve 1 teaspoon (2 g) in 150 ml hot water or cold milk, stir well, and sweeten to taste.",
+    "route": "llm_lite",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 304,
+    "output_tokens": 36,
+    "cost_inr": 0.015402,
+    "latency_s": 1.0554,
+    "retrieved_ids": [
+      "kb-005",
+      "kb-012",
+      "kb-008"
+    ]
+  }
+]

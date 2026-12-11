@@ -1,5 +1,3 @@
-from pathlib import Path
-from types import SimpleNamespace
 import json
 import pytest
 
@@ -8,6 +6,7 @@ def test_call_llm_returns_3_tuple(monkeypatch, tmp_path):
     import llm_client
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setenv("PRIMARY_PROVIDER", "gemini")
     monkeypatch.setattr(llm_client, "SPEND_LEDGER_PATH", tmp_path / "ledger.json")
@@ -22,10 +21,11 @@ def test_call_llm_returns_3_tuple(monkeypatch, tmp_path):
     assert tok_out == 18
 
 
-def test_failover_gemini_to_groq_on_error(monkeypatch, tmp_path):
+def test_failover_gemini_to_xai_and_groq_on_error(monkeypatch, tmp_path):
     import llm_client
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.setenv("XAI_API_KEY", "test-xai-key")
     monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
     monkeypatch.setenv("PRIMARY_PROVIDER", "gemini")
     monkeypatch.setattr(llm_client, "SPEND_LEDGER_PATH", tmp_path / "ledger.json")
@@ -33,14 +33,14 @@ def test_failover_gemini_to_groq_on_error(monkeypatch, tmp_path):
     def failing_gemini(model: str, system: str, user: str):
         raise RuntimeError("429 RESOURCE_EXHAUSTED")
 
-    def ok_groq(model: str, system: str, user: str):
+    def ok_xai(model: str, system: str, user: str):
         return ("Steep 12-16 hours.", 85, 12)
 
     monkeypatch.setattr(llm_client, "_invoke_gemini", failing_gemini)
-    monkeypatch.setattr(llm_client, "_invoke_groq", ok_groq)
+    monkeypatch.setattr(llm_client, "_invoke_xai", ok_xai)
 
     meta = llm_client.call_llm_with_meta("sys", "how to brew?", tier="lite")
-    assert meta["provider"] == "groq"
+    assert meta["provider"] == "xai"
     assert meta["text"] == "Steep 12-16 hours."
     assert meta["input_tokens"] == 85
     assert meta["output_tokens"] == 12
@@ -75,6 +75,7 @@ def test_missing_credentials_raises_clean_error(monkeypatch, tmp_path):
     import llm_client
 
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setattr(llm_client, "SPEND_LEDGER_PATH", tmp_path / "ledger.json")
 
@@ -87,6 +88,8 @@ def test_baseline_answer_loads_all_18_kb_files(monkeypatch, tmp_path):
     import llm_client
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setattr(llm_client, "SPEND_LEDGER_PATH", tmp_path / "ledger.json")
 
     captured = {}
