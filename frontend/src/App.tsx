@@ -3,11 +3,12 @@ import { BenefitsGrid } from "./components/BenefitsGrid";
 import { BrewBuddyDrawer } from "./components/BrewBuddyDrawer";
 import { FaqAccordion } from "./components/FaqAccordion";
 import { IngredientsAndPrep } from "./components/IngredientsAndPrep";
+import { LandingExperience } from "./components/LandingExperience";
 import { OfferBanner } from "./components/OfferBanner";
 import { ProductHero } from "./components/ProductHero";
 import { ProductSwitcher } from "./components/ProductSwitcher";
 import { ReviewsSection } from "./components/ReviewsSection";
-import type { OfferConfig, ProductData, RegionCode } from "./types/storefront";
+import type { LandingData, OfferConfig, ProductData, RegionCode } from "./types/storefront";
 import { getEffectiveDateString } from "./utils/offerDate";
 
 const PRODUCT_OPTIONS = [
@@ -15,14 +16,10 @@ const PRODUCT_OPTIONS = [
   { id: "hazelnut-cold-brew", label: "Hazelnut Cold Brew" },
 ];
 
-const REGIONS: { code: RegionCode; label: string }[] = [
-  { code: "IN", label: "IN ₹" },
-  { code: "AE", label: "AE AED" },
-];
-
 export default function App() {
   const [selectedId, setSelectedId] = useState<string>("classic-cold-brew");
   const [region, setRegion] = useState<RegionCode>("IN");
+  const [landing, setLanding] = useState<LandingData | null>(null);
   const [product, setProduct] = useState<ProductData | null>(null);
   const [offer, setOffer] = useState<OfferConfig | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -42,6 +39,16 @@ export default function App() {
       .catch(() => {
         if (!cancelled) setOffer(null);
       });
+
+    fetch("/data/landing.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: LandingData | null) => {
+        if (!cancelled) setLanding(data);
+      })
+      .catch(() => {
+        if (!cancelled) setLanding(null);
+      });
+
     return () => {
       cancelled = true;
     };
@@ -71,45 +78,22 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#1C1410] pb-24">
       <a
-        href="#main-content"
+        href="#shop"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#1C1410] focus:text-[#FAF6F0] focus:px-3 focus:py-2 focus:rounded-lg text-xs"
       >
-        Skip to main content
+        Skip to product storefront
       </a>
 
       <OfferBanner offer={offer} effectiveDate={effectiveDate} region={region} />
 
-      <header className="max-w-[430px] mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-3">
-        <span className="font-display text-lg font-bold tracking-tight text-[#1C1410]" translate="no">
-          Daily Brew
-        </span>
-        <div
-          role="group"
-          aria-label="Select store region"
-          className="inline-flex rounded-full bg-[#EFE6DA] border border-[#E5D9CA] p-0.5"
-        >
-          {REGIONS.map((r) => {
-            const active = r.code === region;
-            return (
-              <button
-                key={r.code}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRegion(r.code)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#C86D3B] ${
-                  active
-                    ? "bg-[#1C1410] text-[#FAF6F0]"
-                    : "text-[#5C4D43] hover:text-[#1C1410]"
-                }`}
-              >
-                {r.label}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+      <LandingExperience
+        landing={landing}
+        region={region}
+        onRegionChange={setRegion}
+        onOpenBuddy={() => setBuddyOpen(true)}
+      />
 
-      <main id="main-content" className="max-w-[430px] mx-auto px-4">
+      <main id="shop" className="max-w-[430px] mx-auto px-4 pt-4">
         <ProductSwitcher
           options={PRODUCT_OPTIONS}
           selectedId={selectedId}

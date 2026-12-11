@@ -86,3 +86,28 @@ export interface ChatResponse {
   cost_inr: number;
   latency_s: number;
 }
+
+export interface LandingMetric {
+  value: string;
+  label: string;
+}
+
+export interface RitualStage {
+  hour: string;
+  title: string;
+  detail: string;
+}
+
+export interface LandingData {
+  heroHeadline: string;
+  heroBody: string;
+  primaryCta: string;
+  secondaryCta: string;
+  originMetrics: LandingMetric[];
+  ritualTitle: string;
+  ritualSubtitle: string;
+  ritualStages: RitualStage[];
+  tastingNotes: string[];
+  bridgeTitle: string;
+  bridgeBody: string;
+}
