@@ -11,3 +11,8 @@
    - Installed the 4 web design skills via `npx skills add`.
    - Built `server.py`, `frontend/` JSON data, modular React components, and `BrewBuddyDrawer`.
    - Ran live headless Chrome at `375x812`; visually caught and fixed SVG label clipping and floating button overlap.
+
+4. **Task 7–8 (GSAP Editorial Film Redesign & Part C Support Tool):**
+   - Generated cohesive studio photography assets via Figma AI (`hero-beans`, `stage-roast`, `stage-grind`, `stage-steep`, `stage-filter`, `stage-bottle`, `final-pour`, `pack-hazelnut`, `pack-classic`) and optimized them to dual-resolution WebPs (`760w` & `1280w`).
+   - Rebuilt `frontend/` around React 19 + GSAP ScrollTrigger ("From bean to bottle. From bottle to your glass.") featuring the beans-only wooden board opener, sticky left step indicator, scroll-controlled `16:00 HOURS` extraction cycle, curved `Brew Buddy` footer, and bottom-right chat FAB.
+   - Added Part C (`support_tool/generate_data.py`, `support_tool/store.py`, `support_tool/cli.py`, `support_tool/dashboard.html`) generating `orders.csv` (1,000 rows) + `tickets.csv` backed by SQLite B-tree indexes and wired `/support` + `/api/support/*` in `server.py`.

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Brew — Support Orders &amp; Tickets Desk</title>
+    <style>
+      :root {
+        --cream: #F3EBDD;
+        --paper: #FBF7F0;
+        --oat: #D7C1A5;
+        --espresso: #261710;
+        --brown: #542F20;
+        --caramel: #9C6441;
+        --olive: #2B3B27;
+        --alert-bg: #FCEAE3;
+        --alert-ink: #8C2D19;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--espresso);
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.45;
+      }
+      header {
+        background: var(--espresso);
+        color: var(--cream);
+        padding: 14px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header a { color: var(--oat); text-decoration: none; font-size: 13px; }
+      main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; display: grid; gap: 28px; }
+      .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+      .stat-box { background: var(--paper); border: 1px solid rgba(38,23,16,0.14); padding: 14px 16px; }
+      .stat-num { font-size: 28px; font-weight: 600; margin-top: 4px; }
+      .search-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+      input[type="text"] {
+        flex: 1; min-width: 240px; padding: 10px 14px; font-size: 14px;
+        background: var(--paper); border: 1px solid rgba(38,23,16,0.25); color: var(--espresso);
+      }
+      button {
+        cursor: pointer; border: none; background: var(--olive); color: var(--cream);
+        padding: 10px 18px; font-size: 13px; font-weight: 500; border-radius: 999px;
+      }
+      button.secondary { background: transparent; color: var(--espresso); border: 1px solid rgba(38,23,16,0.28); }
+      .card { background: var(--paper); border: 1px solid rgba(38,23,16,0.14); padding: 18px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(38,23,16,0.1); vertical-align: top; }
+      th { color: var(--brown); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+      .flag {
+        display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600;
+        background: var(--alert-bg); color: var(--alert-ink); border: 1px solid rgba(140,45,25,0.28);
+        border-radius: 4px; margin: 2px 4px 2px 0;
+      }
+      .ok-pill {
+        display: inline-block; padding: 2px 8px; font-size: 11px;
+        background: rgba(43,59,39,0.1); color: var(--olive); border-radius: 4px;
+      }
+      .ticket-list { display: grid; gap: 14px; }
+      .ticket-card { background: var(--paper); border: 1px solid rgba(38,23,16,0.16); padding: 16px; display: grid; gap: 10px; }
+      textarea {
+        width: 100%; min-height: 76px; padding: 10px 12px; font-family: inherit; font-size: 13px;
+        background: #fff; border: 1px solid rgba(38,23,16,0.22); color: var(--espresso); resize: vertical;
+      }
+      .muted { color: var(--brown); font-size: 12px; }
+      .row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .toast { font-size: 12px; color: var(--olive); font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong style="font-size:18px;">Daily Brew Support Desk</strong>
+        <span style="opacity:0.7; font-size:12px; margin-left:10px;">Orders &amp; Tickets Triage (SQLite Indexed)</span>
+      </div>
+      <a href="/">← Back to Storefront</a>
+    </header>
+
+    <main>
+      <section class="summary-grid" id="summary-grid"></section>
+
+      <section class="card">
+        <h2 style="margin:0 0 12px; font-size:18px;">1. Lookup Customer Orders (Newest First)</h2>
+        <form class="search-bar" id="search-form">
+          <input
+            type="text"
+            id="search-input"
+            value="9876500011"
+            placeholder="Search by phone (9876500011), Order ID (DB10231), or AWB (DL883201)"
+          />
+          <button type="submit">Search Orders</button>
+          <button type="button" class="secondary" onclick="quickSearch('DB10235')">Check &gt;7d Shipped Sample</button>
+        </form>
+        <div id="search-results" style="margin-top:16px; overflow-x:auto;"></div>
+      </section>
+
+      <section>
+        <div class="row-top" style="margin-bottom:12px;">
+          <h2 style="margin:0; font-size:18px;">2. Open Support Tickets &amp; Editable Suggested Replies</h2>
+          <button type="button" class="secondary" onclick="loadTickets()">Refresh Queue</button>
+        </div>
+        <div class="ticket-list" id="ticket-list"></div>
+      </section>
+    </main>
+
+    <script>
+      function esc(str) {
+        return String(str ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+      }
+
+      async function searchOrders(query) {
+        const box = document.getElementById("search-results");
+        if (!query.trim()) { box.innerHTML = "<p class='muted'>Enter a phone number, Order ID, or AWB.</p>"; return; }
+        const res = await fetch("/api/support/search?q=" + encodeURIComponent(query.trim()));
+        const data = await res.json();
+        if (!data.orders || !data.orders.length) {
+          box.innerHTML = "<p class='muted'>No matching orders found.</p>";
+          return;
+        }
+        const rowsHtml = data.orders.map(o => `
+          <tr>
+            <td><strong>${esc(o.order_id)}</strong><br><span class="muted">${esc(o.created_at)}</span></td>
+            <td>${esc(o.customer_name)}<br><span class="muted">${esc(o.customer_phone)} · Pin ${esc(o.pincode)}</span></td>
+            <td><span class="ok-pill">${esc(o.status.toUpperCase())}</span><br>
+              ${o.delayed_shipment ? "<span class='flag'>Shipped &gt; 7 days ago</span>" : ""}
+              ${o.multi_open_tickets ? `<span class='flag'>${o.open_ticket_count} Open Tickets</span>` : ""}
+            </td>
+            <td>${esc(o.courier || "—")}<br><span class="muted">${esc(o.awb || "Pending AWB")}</span></td>
+            <td>${esc(o.items)}<br><strong>₹${esc(o.total)}</strong></td>
+          </tr>
+        `).join("");
+        box.innerHTML = `
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Status &amp; Flags</th><th>Courier / AWB</th><th>Items &amp; Total</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`;
+      }
+
+      function quickSearch(q) {
+        document.getElementById("search-input").value = q;
+        searchOrders(q);
+      }
+
+      async function loadTickets() {
+        const res = await fetch("/api/support/tickets");
+        const data = await res.json();
+        const s = data.summary;
+        document.getElementById("summary-grid").innerHTML = `
+          <div class="stat-box"><div class="muted">Open Tickets</div><div class="stat-num">${s.open_tickets}</div></div>
+          <div class="stat-box"><div class="muted">Shipped &gt; 7 Days Ago</div><div class="stat-num" style="color:#8C2D19;">${s.delayed_shipments}</div></div>
+          <div class="stat-box"><div class="muted">Customers &gt; 1 Open Ticket</div><div class="stat-num" style="color:#9C6441;">${s.multi_open_ticket_customers}</div></div>
+        `;
+        const list = document.getElementById("ticket-list");
+        if (!data.tickets.length) { list.innerHTML = "<p class='muted card'>All tickets replied.</p>"; return; }
+        list.innerHTML = data.tickets.map(t => {
+          const o = t.latest_order;
+          const flags = [];
+          if (t.delayed_shipment) flags.push("<span class='flag'>Shipped &gt; 7 days ago</span>");
+          if (t.multi_open_tickets) flags.push(`<span class='flag'>Customer has ${t.open_ticket_count} open tickets</span>`);
+          return `
+            <div class="ticket-card" id="card-${esc(t.ticket_id)}">
+              <div class="row-top">
+                <div>
+                  <strong>${esc(t.ticket_id)}</strong> · ${esc(t.customer_phone)} · <span class="muted">${esc(t.channel)} · ${esc(t.created_at)}</span>
+                  <div style="margin-top:4px;">${flags.join("")}</div>
+                </div>
+                <div class="muted">
+                  Latest order: ${o ? `<strong>${esc(o.order_id)}</strong> (${esc(o.status.toUpperCase())})` : "None found"}
+                </div>
+              </div>
+              <div style="padding:8px 12px; background:#F3EBDD; font-size:13px;">
+                “${esc(t.message)}”
+              </div>
+              <label class="muted" for="reply-${esc(t.ticket_id)}">Editable Suggested Reply:</label>
+              <textarea id="reply-${esc(t.ticket_id)}">${esc(t.suggested_reply)}</textarea>
+              <div class="row-top">
+                <button type="button" onclick="sendReply('${esc(t.ticket_id)}')">Send Reply</button>
+                <span class="toast" id="status-${esc(t.ticket_id)}"></span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      async function sendReply(ticketId) {
+        const text = document.getElementById("reply-" + ticketId).value;
+        const statusEl = document.getElementById("status-" + ticketId);
+        const res = await fetch("/api/support/reply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ticket_id: ticketId, reply_text: text }),
+        });
+        const payload = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = payload.error || "Failed to send reply";
+          statusEl.style.color = "#8C2D19";
+          return;
+        }
+        statusEl.textContent = "Reply saved & marked replied.";
+        setTimeout(() => loadTickets(), 600);
+      }
+
+      document.getElementById("search-form").addEventListener("submit", e => {
+        e.preventDefault();
+        searchOrders(document.getElementById("search-input").value);
+      });
+
+      searchOrders("9876500011");
+      loadTickets();
+    </script>
+  </body>
+</html>

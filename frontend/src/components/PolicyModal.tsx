@@ -1,80 +1,51 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { useEffect } from "react";
-import { DRAWER_TRANSITION } from "../utils/motion";
-
-export type PolicyTopic = "privacy" | "terms" | null;
+import type { PolicyTopic } from "./Footer";
+import { useDrawerKeyClose } from "../utils/useDrawerKeyClose";
 
 interface PolicyModalProps {
   topic: PolicyTopic;
   onClose: () => void;
 }
 
-const COPY: Record<Exclude<PolicyTopic, null>, { title: string; body: string }> = {
-  privacy: {
-    title: "Privacy Policy",
-    body: "Daily Brew stores cart quantities locally in your browser via localStorage. Questions sent to Brew Buddy are routed to our assistant backend solely to answer product, storage, or order inquiries.",
-  },
-  terms: {
-    title: "Terms & Conditions",
-    body: "Cold brew packs ship chilled within 1–2 business days and require refrigeration at 2–6°C. Promotional codes such as BREW15 apply only during active campaign dates above the minimum order threshold.",
-  },
-};
-
 export function PolicyModal({ topic, onClose }: PolicyModalProps) {
-  useEffect(() => {
-    if (!topic) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [topic, onClose]);
+  useDrawerKeyClose(topic !== null, onClose);
+  if (!topic) return null;
 
-  const entry = topic ? COPY[topic] : null;
+  const isPrivacy = topic === "privacy";
 
   return (
-    <AnimatePresence>
-      {entry && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="policy-title"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={DRAWER_TRANSITION}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={isPrivacy ? "Privacy policy" : "Terms of service"}
+    >
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 bg-[#261710]/50 backdrop-blur-[1px]"
+      />
+      <div className="relative z-10 w-full max-w-[480px] bg-[#F3EBDD] border border-[#261710]/15 p-6 sm:p-8 space-y-4 shadow-2xl">
+        <div className="flex items-center justify-between gap-4 border-b border-[#261710]/12 pb-3">
+          <h2 className="font-display text-2xl font-normal text-[#261710]">
+            {isPrivacy ? "Privacy Policy" : "Terms of Service"}
+          </h2>
+          <button
+            type="button"
             onClick={onClose}
-            className="fixed inset-0 bg-[#261E18]/30"
-            aria-hidden="true"
-          />
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={DRAWER_TRANSITION}
-            className="relative z-10 w-full max-w-[420px] bg-[#F3EEE5] border border-[#261E18]/15 p-6 space-y-3"
+            aria-label="Close policy dialog"
+            className="p-1.5 text-[#542F20] hover:text-[#261710]"
           >
-            <div className="flex items-center justify-between">
-              <h2 id="policy-title" className="font-display text-2xl text-[#261E18]">
-                {entry.title}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close modal"
-                className="p-1.5 text-[#75695D] hover:text-[#261E18] transition-colors duration-200"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-sm text-[#75695D] leading-relaxed">{entry.body}</p>
-          </motion.div>
+            <X className="w-4 h-4" />
+          </button>
         </div>
-      )}
-    </AnimatePresence>
+
+        <p className="text-xs sm:text-sm text-[#542F20] leading-relaxed">
+          {isPrivacy
+            ? "Shopping bag selections are stored solely in your browser localStorage. Brew Buddy questions are processed transiently for coffee support and never sold."
+            : "Daily Brew 200 ml bottles are small-batch cold-steeped without preservatives and must stay refrigerated at 2–6°C. For delivery inquiries, reach care@dailybrew.in."}
+        </p>
+      </div>
+    </div>
   );
 }

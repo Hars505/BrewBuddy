@@ -1,0 +1,37 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9876500011,2026-11-26T14:15:00,email,Still waiting on tracking link for DB10233,open
+T504,9876500044,2026-11-25T16:40:00,whatsapp,My order shipped on Nov 15 and still not here,open
+T505,9876500044,2026-11-26T10:20:00,whatsapp,Following up on delayed shipment please check,open
+T506,9876500022,2026-11-24T13:10:00,email,Confirming delivery at security gate,open
+T507,9822120246,2026-11-25T14:00:00,instagram,"packet shows returned on tracking, please help",open
+T508,9890388981,2026-11-25T06:00:00,whatsapp,need delivery update before weekend,open
+T509,9812059919,2026-11-23T17:00:00,email,courier tracking hasn't updated for days,open
+T510,9821496211,2026-11-23T23:00:00,email,please share my AWB number,open
+T511,9870896652,2026-11-22T14:00:00,email,when will my packed order dispatch?,open
+T512,9890585678,2026-11-25T04:00:00,whatsapp,please share my AWB number,open
+T513,9826104026,2026-11-23T09:00:00,whatsapp,"packet shows returned on tracking, please help",open
+T514,9899508850,2026-11-25T16:00:00,instagram,where is my order??,open
+T515,9882287061,2026-11-26T06:00:00,whatsapp,need delivery update before weekend,open
+T516,9819233013,2026-11-23T19:00:00,whatsapp,need delivery update before weekend,open
+T517,9884252722,2026-11-24T09:00:00,email,when will my packed order dispatch?,open
+T518,9893176117,2026-11-25T23:00:00,email,need delivery update before weekend,open
+T519,9832329103,2026-11-26T01:00:00,instagram,where is my order??,open
+T520,9835320492,2026-11-22T14:00:00,email,courier tracking hasn't updated for days,open
+T521,9882613940,2026-11-24T14:00:00,email,courier tracking hasn't updated for days,open
+T522,9894281857,2026-11-26T00:00:00,whatsapp,need delivery update before weekend,open
+T523,9853258988,2026-11-24T20:00:00,whatsapp,when will my packed order dispatch?,open
+T524,9882017516,2026-11-23T10:00:00,instagram,"packet shows returned on tracking, please help",open
+T525,9829175900,2026-11-24T01:00:00,email,courier tracking hasn't updated for days,closed
+T526,9845575298,2026-11-22T17:00:00,email,courier tracking hasn't updated for days,closed
+T527,9851464269,2026-11-24T12:00:00,instagram,need delivery update before weekend,closed
+T528,9866722344,2026-11-23T02:00:00,whatsapp,when will my packed order dispatch?,closed
+T529,9867110154,2026-11-24T10:00:00,instagram,please share my AWB number,closed
+T530,9884252722,2026-11-26T07:00:00,email,need delivery update before weekend,closed
+T531,9826194158,2026-11-25T01:00:00,instagram,"packet shows returned on tracking, please help",closed
+T532,9889609131,2026-11-23T10:00:00,whatsapp,when will my packed order dispatch?,closed
+T533,9856600900,2026-11-23T04:00:00,email,when will my packed order dispatch?,closed
+T534,9873001391,2026-11-26T04:00:00,instagram,when will my packed order dispatch?,closed
+T535,9871070189,2026-11-26T05:00:00,whatsapp,need delivery update before weekend,closed
+T536,9832084778,2026-11-24T00:00:00,instagram,where is my order??,closed

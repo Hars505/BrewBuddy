@@ -1,6 +1,9 @@
-# Daily Brew — Brew Buddy Optimization (Part B) & JSON Storefront (Part A)
+# Daily Brew — Full-Stack AI Assistant, Cinematic Storefront & Support Desk
 
-Mobile-first (`375 px`) React + Tailwind product storefront paired with a 4-layer cost-optimized Python AI assistant (**Brew Buddy**) using **Google Gemini** (primary, free tier) with automatic **xAI Grok / Groq** failover and a `₹100` spend guard.
+Complete Daily Brew take-home implementation combining:
+- **Part B:** 4-layer cost-optimized Python AI concierge (**Brew Buddy**) with **Google Gemini** (primary, free tier), **xAI Grok / Groq** automatic failover, and a `₹100` spend guard.
+- **Part A:** Scroll-choreographed **React 19 + GSAP ScrollTrigger + Tailwind CSS** storefront (`"From bean to bottle. From bottle to your glass."`) driven by JSON files in `frontend/public/data/` (`?previewDate=YYYY-MM-DD`, cart `localStorage`, and live Brew Buddy chat).
+- **Part C:** Internal **Support Orders & Tickets Triage Desk** (`orders.csv` with 1,000 rows + `tickets.csv` synced into B-Tree indexed **SQLite**, accessible via CLI and `/support` web UI).
 
 ---
 
@@ -8,25 +11,28 @@ Mobile-first (`375 px`) React + Tailwind product storefront paired with a 4-laye
 
 ```bash
 # 1. Clone & configure keys (free tier)
-git clone <your-repo-url> && cd <repo-folder>
+git clone https://github.com/Hars505/BrewBuddy.git && cd BrewBuddy
 cp .env.example .env
 # Add GEMINI_API_KEY (and optional XAI_API_KEY / GROQ_API_KEY) inside .env
 
-# 2. Backend setup & automated tests
+# 2. Backend & Support Tool setup + automated tests
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest tests/ -v
 
 # 3. Frontend build & unit tests
 cd frontend && npm ci
-node --experimental-strip-types --test src/utils/offerDate.test.ts
+node --experimental-strip-types --test src/utils/*.test.ts
 npm run build && cd ..
 
-# 4. Run storefront + live /api/chat on http://127.0.0.1:8000
+# 4. Run Storefront (/), Support Desk (/support) & /api/chat on http://127.0.0.1:8000
 .venv/bin/python server.py
 ```
 
-Open `http://127.0.0.1:8000/?previewDate=2026-12-11` (banner active) or `?previewDate=2099-01-01` (banner auto-hidden).
+Open:
+- Storefront: `http://127.0.0.1:8000/?previewDate=2026-12-11` (active offer) or `?previewDate=2099-01-01` (auto-hidden banner)
+- Internal Support Desk (Part C): `http://127.0.0.1:8000/support`
+- CLI Support Tool: `.venv/bin/python -m support_tool.cli search 9876500011` / `tickets` / `flags`
 
 ---
 
@@ -45,7 +51,7 @@ Using `USD_TO_INR = 85.0` and published pay-as-you-go rates (dev calls remain `�
 
 $$\text{Cost per call (₹)} = \frac{\text{input\_tokens} \times \text{rate}_{\text{in}} + \text{output\_tokens} \times \text{rate}_{\text{out}}}{1{,}000{,}000} \times 85.0$$
 
-- `gemini-3-flash-preview` (Baseline & `llm_strong`): `$0.50 / 1M` input, `$3.00 / 1M` output (output count includes thinking tokens reported in `usageMetadata`)
+- `gemini-3-flash-preview` (Baseline & `llm_strong`): `$0.50 / 1M` input, `$3.00 / 1M` output (output includes thinking tokens reported in `usageMetadata`)
 - `gemini-3.5-flash-lite` (`llm_lite`): `$0.30 / 1M` input, `$2.50 / 1M` output
 - `grok-3-mini` (failover option): `$0.30 / 1M` input, `$0.50 / 1M` output
 
@@ -60,18 +66,35 @@ Measured with `.venv/bin/python eval/run_eval.py`, hand-graded against `eval/exp
 *Note on Q13:* `baseline.py` hedged on whether Hazelnut Cold Brew contains dairy (spending 2,568 output/thinking tokens), whereas `optimized.py` retrieved `kb-011` + `kb-007` cleanly and answered both allergen and dairy points accurately (`15/15`).
 
 ### Layer 1 Cache Simulation (`eval/cache_sim.py`)
-To measure repeat-query caching honestly without padding the 15 unique eval questions, `eval/cache_sim.py` runs a 20-query stream (10 unique + 10 varied-case/punctuation repeats):
-- **Cache hits:** `10 / 20` (**50.0%**)
-- **Total Zero-LLM responses (cache + deterministic rules):** **60.0%**
+- **Cache hits:** `10 / 20` (**50.0%**) on repeat/punctuation-variant traffic.
+- **Total Zero-LLM responses (cache + deterministic rules):** **60.0%**.
 
 ### Bonus: Dubai Expansion Plan (`regions/`)
 Instead of duplicating the handbook per country, [regions.json](regions/regions.json) maps `IN` and `AE` to shared facts in `regions/global/` plus country-specific pricing, delivery SLAs, and English/Arabic overlays in `regions/in/` and `regions/ae/`. Kept outside `kb/` so `baseline.py`'s `glob("kb/*")` remains unaffected.
 
 ---
 
+## Part C: Internal Orders & Tickets Support Tool (`support_tool/`)
+
+- **Datasets:** [orders.csv](orders.csv) (1,000 rows seeded with `DB10231`–`DB10234`) and [tickets.csv](tickets.csv) (36 tickets seeded with `T501`–`T502`), reproducible via `.venv/bin/python -m support_tool.generate_data`.
+- **Capabilities (`/support` web UI & `support_tool/cli.py`):**
+  1. **Lookup:** Search by customer phone, Order ID, or AWB and display all matching customer orders sorted newest first (`created_at DESC`).
+  2. **Status-Aware Editable Suggested Replies:** Generates tailored replies for `packed`, `shipped`, `delivered`, and `returned` orders; agents can edit text before sending (`POST /api/support/reply`).
+  3. **Operational Flags:** Automatically flags orders shipped `> 7 days` ago still not marked delivered, and customers with `> 1` open support ticket.
+
+### Scaling Question: Would Search Still Be Fast at 1 Lakh (100,000) Orders?
+- A naive linear CSV scan reads all `100,000` rows per query (`O(N)` — slow once concurrent agents search or tickets grow).
+- In `support_tool/store.py`, we backed `orders.csv` and `tickets.csv` with **SQLite B-Tree indexes**:
+  - `order_id TEXT PRIMARY KEY` for `O(log N)` direct Order ID lookup,
+  - Composite **`CREATE INDEX idx_orders_phone_created ON orders(customer_phone, created_at DESC)`** so customer history returns already sorted newest-first without a temporary sort (`~17` tree comparisons at `1,00,000` rows, staying `< 1 ms`),
+  - **`CREATE INDEX idx_orders_awb ON orders(awb)`** for sub-millisecond courier tracking lookup, and **`idx_tickets_phone_status`** for fast open-ticket flags.
+  - Even at 10 lakh+ rows in production, the exact same B-tree composite index design carries straight over to Postgres (`CREATE INDEX ON orders (customer_phone, created_at DESC)`).
+
+---
+
 ## Part A: Safe Rollout Plan
 1. **Staging Preview:** Deploy PR branch to staging and validate `offer.json` visibility with `?previewDate=2026-12-11` (active) and `?previewDate=2099-01-01` (expired).
-2. **Mobile & Telemetry Checks:** Verify `375 px` layout (`scrollWidth <= 375`), zero console errors, and `/api/chat` fallback handling when keys are absent.
+2. **Mobile & Telemetry Checks:** Verify `375 px` layout (`scrollWidth <= 375`), zero console errors, GSAP `prefers-reduced-motion` fallback, and `/api/chat` fallback handling when keys are absent.
 3. **Gradual Rollout:** Route 10% → 50% → 100% of product-page traffic while monitoring `/api/chat` error rate and `eval/.spend_ledger.json`.
 4. **Instant Rollback:** Disable the promo immediately via `"enabled": false` in `offer.json`, or run `git revert` / promote the previous deployment.
 
@@ -79,5 +102,5 @@ Instead of duplicating the handbook per country, [regions.json](regions/regions.
 
 ## Next Week's Roadmap
 - Add persistent Redis/SQLite semantic cache for near-duplicate phrasing across worker restarts.
-- Connect `rule_order_status` directly to an internal order lookup API (bridging Part B with Part C).
+- Connect `rule_order_status` directly to `SupportStore.search_orders()` so customers who share an Order ID in chat get instant tracking lookups.
 - Add Playwright visual regression tests at `375 px` and `1280 px` in GitHub Actions.

@@ -1,20 +1,15 @@
-import { MotionConfig } from "framer-motion";
+import { MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { AnnouncementBar } from "./components/AnnouncementBar";
-import { CustomCursor } from "./components/CustomCursor";
-import { Preloader } from "./components/Preloader";
 import { BrewBuddyDrawer } from "./components/BrewBuddyDrawer";
-import { BrewingTimeline } from "./components/BrewingTimeline";
 import { CartDrawer } from "./components/CartDrawer";
-import { Footer } from "./components/Footer";
-import { HeroSection } from "./components/HeroSection";
-import { ManifestoSection } from "./components/ManifestoSection";
-import { Navbar, type NavSectionId } from "./components/Navbar";
-import { PolicyModal, type PolicyTopic } from "./components/PolicyModal";
-import { ProductInformation } from "./components/ProductInformation";
+import { CustomerExperience } from "./components/CustomerExperience";
+import { FinalPour } from "./components/FinalPour";
+import { Footer, type PolicyTopic } from "./components/Footer";
+import { Hero } from "./components/Hero";
+import { JourneyExperience } from "./components/JourneyExperience";
+import { Navbar } from "./components/Navbar";
+import { PolicyModal } from "./components/PolicyModal";
 import { ProductSelector } from "./components/ProductSelector";
-import { PurchaseSection } from "./components/PurchaseSection";
-import { ReviewSection } from "./components/ReviewSection";
 import type { LandingData, OfferConfig, ProductData, RegionCode } from "./types/storefront";
 import {
   addCartEntry,
@@ -27,8 +22,8 @@ import {
 import { getEffectiveDateString } from "./utils/offerDate";
 
 const PRODUCT_OPTIONS = [
-  { id: "classic-cold-brew", label: "CLASSIC COLD BREW" },
-  { id: "hazelnut-cold-brew", label: "HAZELNUT COLD BREW" },
+  { id: "classic-cold-brew", label: "Classic Cold Brew" },
+  { id: "hazelnut-cold-brew", label: "Hazelnut Cold Brew" },
 ];
 
 export default function App() {
@@ -44,7 +39,6 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [buddyOpen, setBuddyOpen] = useState(false);
   const [policyTopic, setPolicyTopic] = useState<PolicyTopic>(null);
-  const [activeSection, setActiveSection] = useState<NavSectionId>("hero");
 
   const effectiveDate = getEffectiveDateString(
     typeof window !== "undefined" ? window.location.search : "",
@@ -81,7 +75,7 @@ export default function App() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : "Failed to load product catalog");
+          setLoadError(err instanceof Error ? err.message : "Failed to load catalog");
         }
       });
 
@@ -90,31 +84,8 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const ids: NavSectionId[] = ["hero", "process", "menu"];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id as NavSectionId);
-          }
-        }
-      },
-      { threshold: 0.35 },
-    );
-
-    for (const el of elements) observer.observe(el);
-    return () => observer.disconnect();
-  }, [landing]);
-
-  function handleAddToCart(itemProduct: ProductData, quantity: number = 1) {
-    setCartEntries((prev) => addCartEntry(prev, itemProduct.id, quantity));
+  function handleAddToCart(product: ProductData, quantity: number = 1) {
+    setCartEntries((prev) => addCartEntry(prev, product.id, quantity));
     setCartOpen(true);
   }
 
@@ -130,42 +101,45 @@ export default function App() {
   const totalCartCount = cartEntries.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F3EEE5] text-[#261E18]">
-        <Preloader />
-        <CustomCursor />
-        <a
-          href="#menu"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#261E18] focus:text-[#F3EEE5] focus:px-3 focus:py-2 text-xs"
-        >
-          Skip to coffee selection
-        </a>
+    <div className="min-h-screen bg-[#F3EBDD] text-[#261710]">
+      <a
+        href="#discovery"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#261710] focus:text-[#F3EBDD] focus:px-3 focus:py-2 text-xs"
+      >
+        Skip to brew selection
+      </a>
 
-        <AnnouncementBar offer={offer} effectiveDate={effectiveDate} region={region} />
+      <Navbar
+        offer={offer}
+        effectiveDate={effectiveDate}
+        region={region}
+        cartCount={totalCartCount}
+        onOpenCart={() => setCartOpen(true)}
+      />
 
-        <Navbar
-          activeSection={activeSection}
-          cartCount={totalCartCount}
-          onOpenCart={() => setCartOpen(true)}
-        />
+      <main>
+        {landing && <Hero landing={landing} />}
 
-        <main>
-          {landing && (
-            <HeroSection landing={landing} featuredProduct={activeProduct} region={region} />
-          )}
+        {landing && <JourneyExperience stages={landing.stages} />}
 
-          {landing && <ManifestoSection landing={landing} />}
+        {landing && (
+          <FinalPour
+            landing={landing}
+            featuredProduct={activeProduct}
+            region={region}
+            onAddPack={(p) => handleAddToCart(p, 1)}
+          />
+        )}
 
-          {landing && <BrewingTimeline landing={landing} />}
+        {loadError && (
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-6 text-xs text-[#9C6441]">
+            {loadError}
+          </div>
+        )}
 
-          {loadError && (
-            <div className="max-w-[1160px] mx-auto px-4 sm:px-8 py-6 text-xs text-[#7D2B17]">
-              {loadError}
-            </div>
-          )}
-
+        {landing && (
           <ProductSelector
-            headline={landing?.menuHeadline ?? "Find your brew."}
+            landing={landing}
             options={PRODUCT_OPTIONS}
             selectedId={selectedId}
             onSelect={setSelectedId}
@@ -176,47 +150,50 @@ export default function App() {
             onRegionChange={setRegion}
             onAddPack={(p) => handleAddToCart(p, 1)}
           />
+        )}
 
-          {activeProduct && <ProductInformation product={activeProduct} />}
-
-          {activeProduct && (
-            <ReviewSection
-              headline={landing?.reviewsHeadline ?? "Coffee worth coming back to."}
-              product={activeProduct}
-            />
-          )}
-
-          <PurchaseSection
-            headline={landing?.purchaseHeadline ?? "Make room for better coffee."}
+        {activeProduct && (
+          <CustomerExperience
+            headline={landing?.reviewsHeadline ?? "Coffee worth coming back to."}
             product={activeProduct}
-            offer={offer}
-            effectiveDate={effectiveDate}
-            region={region}
-            onAddToCart={handleAddToCart}
+            onOpenChat={() => setBuddyOpen(true)}
           />
-        </main>
+        )}
+      </main>
 
-        <Footer
-          onOpenContact={() => setBuddyOpen(true)}
-          onOpenPolicy={(topic) => setPolicyTopic(topic)}
-        />
+      <Footer
+        onOpenChat={() => setBuddyOpen(true)}
+        onOpenPolicy={(topic) => setPolicyTopic(topic)}
+      />
 
-        <CartDrawer
-          open={cartOpen}
-          onClose={() => setCartOpen(false)}
-          entries={cartEntries}
-          productsById={productsById}
-          onUpdateQty={handleUpdateQty}
-          onRemove={handleRemoveCart}
-          offer={offer}
-          effectiveDate={effectiveDate}
-          region={region}
-        />
+      {/* Always-accessible small circular messaging agent button in bottom-right */}
+      {!buddyOpen && !cartOpen && (
+        <button
+          type="button"
+          onClick={() => setBuddyOpen(true)}
+          aria-label="Open Brew Buddy assistant"
+          title="Brew Buddy"
+          className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-[#F3EBDD] hover:bg-[#D7C1A5] text-[#261710] border border-[#261710]/20 shadow-[0_6px_20px_rgba(38,23,16,0.22)] flex items-center justify-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9C6441]"
+        >
+          <MessageCircle className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
 
-        <BrewBuddyDrawer open={buddyOpen} onOpenChange={setBuddyOpen} region={region} />
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        entries={cartEntries}
+        productsById={productsById}
+        onUpdateQty={handleUpdateQty}
+        onRemove={handleRemoveCart}
+        offer={offer}
+        effectiveDate={effectiveDate}
+        region={region}
+      />
 
-        <PolicyModal topic={policyTopic} onClose={() => setPolicyTopic(null)} />
-      </div>
-    </MotionConfig>
+      <BrewBuddyDrawer open={buddyOpen} onOpenChange={setBuddyOpen} region={region} />
+
+      <PolicyModal topic={policyTopic} onClose={() => setPolicyTopic(null)} />
+    </div>
   );
 }

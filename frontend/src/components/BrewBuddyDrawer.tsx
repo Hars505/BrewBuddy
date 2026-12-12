@@ -1,15 +1,7 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { Send, X } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { MessageSquare, RotateCcw, Send, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatResponse, RegionCode } from "../types/storefront";
-import { DRAWER_TRANSITION } from "../utils/motion";
-
-interface ChatMessage {
-  id: string;
-  role: "user" | "assistant" | "error";
-  text: string;
-  meta?: ChatResponse;
-}
+import { useDrawerKeyClose } from "../utils/useDrawerKeyClose";
 
 interface BrewBuddyDrawerProps {
   open: boolean;
@@ -17,50 +9,76 @@ interface BrewBuddyDrawerProps {
   region: RegionCode;
 }
 
-const BASELINE_AVG_COST_INR = 0.1976;
+interface ChatMessage {
+  role: "user" | "assistant";
+  text: string;
+  meta?: string;
+  error?: boolean;
+}
 
-const SAMPLE_PROMPTS_BY_REGION: Record<RegionCode, string[]> = {
-  IN: [
-    "How long does cold brew last?",
-    "cold brew kitne din chalega?",
-    "Where is my order?",
-  ],
-  AE: [
-    "What is the price of Classic Cold Brew?",
-    "Where is my order?",
-    "How long does cold brew last?",
-  ],
+const SESSION_KEY = "dailybrew_chat_history_v1";
+
+const WELCOME_MSG: ChatMessage = {
+  role: "assistant",
+  text: "Ask Brew Buddy about 16h extraction, storage, caffeine, allergens, offers, or enter an Order ID (e.g. DB10231).",
 };
 
+const SAMPLE_PROMPTS = [
+  "How long does cold brew last?",
+  "cold brew kitne din chalega?",
+  "Where is my order?",
+];
+
+function loadSavedMessages(): ChatMessage[] {
+  if (typeof window === "undefined") return [WELCOME_MSG];
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return [WELCOME_MSG];
+    const parsed = JSON.parse(raw) as ChatMessage[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [WELCOME_MSG];
+  } catch {
+    return [WELCOME_MSG];
+  }
+}
+
 export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>(loadSavedMessages);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "Ask Brew Buddy about storage, brewing, caffeine, offers, or order status.",
-    },
-  ]);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useDrawerKeyClose(open, () => onOpenChange(false));
 
   useEffect(() => {
-    if (!open) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onOpenChange(false);
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(messages));
+      } catch {
+        // ignore quota limits
+      }
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onOpenChange]);
+  }, [messages]);
 
-  const replyMetas = messages.flatMap((m) => (m.meta ? [m.meta] : []));
-  const totalSpentInr = replyMetas.reduce((acc, m) => acc + m.cost_inr, 0);
-  const savedInr = Math.max(0, replyMetas.length * BASELINE_AVG_COST_INR - totalSpentInr);
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
-  async function submitQuestion(rawQuestion: string) {
+  if (!open) return null;
+
+  function resetChat() {
+    setMessages([WELCOME_MSG]);
+  }
+
+  async function sendQuestion(rawQuestion: string) {
     const question = rawQuestion.trim();
     if (!question || loading) return;
 
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: question }]);
+    const historySnapshot = messages
+      .filter((m) => !m.error)
+      .slice(-6)
+      .map(({ role, text }) => ({ role, text }));
+
+    setMessages((prev) => [...prev, { role: "user", text: question }]);
     setInput("");
     setLoading(true);
 
@@ -68,156 +86,153 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, region }),
+        body: JSON.stringify({ question, region, history: historySnapshot }),
       });
-      const data = await resp.json();
+      const payload = (await resp.json()) as Partial<ChatResponse> & { error?: string };
+
       if (!resp.ok) {
         setMessages((prev) => [
           ...prev,
-          { id: `e-${Date.now()}`, role: "error", text: data.error || "Could not reach Brew Buddy." },
+          {
+            role: "assistant",
+            text: payload.error || "Unable to reach Brew Buddy right now.",
+            error: true,
+          },
         ]);
-        return;
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            text: payload.answer || "",
+            meta: `${payload.route} · ${payload.provider}/${payload.model} · ${(payload.input_tokens ?? 0) + (payload.output_tokens ?? 0)} tok · ₹${(payload.cost_inr ?? 0).toFixed(4)}`,
+          },
+        ]);
       }
-
-      const chat = data as ChatResponse;
-      setMessages((prev) => [
-        ...prev,
-        { id: `a-${Date.now()}`, role: "assistant", text: chat.answer, meta: chat },
-      ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { id: `e-${Date.now()}`, role: "error", text: "Network error reaching /api/chat." },
+        {
+          role: "assistant",
+          text: "Network error calling /api/chat. Start server.py cleanly to chat.",
+          error: true,
+        },
       ]);
     } finally {
       setLoading(false);
     }
   }
 
-  function handleFormSubmit(e: FormEvent) {
-    e.preventDefault();
-    void submitQuestion(input);
-  }
-
   return (
-    <AnimatePresence>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="brew-buddy-title"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={DRAWER_TRANSITION}
-            onClick={() => onOpenChange(false)}
-            className="fixed inset-0 bg-[#1F1915]/25"
-            aria-hidden="true"
-          />
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Brew Buddy assistant"
+    >
+      <div
+        aria-hidden="true"
+        onClick={() => onOpenChange(false)}
+        className="fixed inset-0 bg-[#261710]/45 backdrop-blur-[1px]"
+      />
 
-          <motion.aside
-            initial={{ opacity: 0, x: 28 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 28 }}
-            transition={DRAWER_TRANSITION}
-            className="relative z-10 w-full max-w-[400px] h-full bg-[#F5EFE6] border-l border-[#E2D7C8] flex flex-col"
-          >
-            <header className="px-5 py-4 border-b border-[#E2D7C8] flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <h2 id="brew-buddy-title" className="font-display text-lg font-medium text-[#1F1915] truncate">
-                  Brew Buddy ({region})
-                </h2>
-                {replyMetas.length > 0 && (
-                  <p className="text-[11px] text-[#6D6259] tabular-nums mt-0.5 truncate">
-                    {replyMetas.length} {replyMetas.length === 1 ? "reply" : "replies"} · ₹{totalSpentInr.toFixed(4)} spent · ₹{savedInr.toFixed(3)} saved vs baseline
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                aria-label="Close Brew Buddy drawer"
-                className="p-2 -mr-2 text-[#4A4039] hover:text-[#1F1915] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#464E39]"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </header>
-
-            <div className="px-5 py-2.5 flex flex-wrap gap-1.5 border-b border-[#E2D7C8]">
-              {SAMPLE_PROMPTS_BY_REGION[region].map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => void submitQuestion(q)}
-                  disabled={loading}
-                  className="text-[11px] px-2.5 py-1 border border-[#D9CEBF] bg-[#FAF6F0] text-[#4A4039] hover:border-[#1F1915] transition-colors duration-200 disabled:opacity-50"
-                >
-                  {q}
-                </button>
-              ))}
+      <aside className="relative z-10 w-full max-w-[420px] h-full bg-[#F3EBDD] border-l border-[#261710]/15 flex flex-col justify-between shadow-2xl">
+        <div className="px-5 py-4 border-b border-[#261710]/12 bg-[#1E251B] text-[#F3EBDD] flex items-center justify-between">
+          <div className="inline-flex items-center gap-2.5">
+            <MessageSquare className="w-4 h-4 text-[#9C6441]" aria-hidden="true" />
+            <div>
+              <h2 className="font-display text-2xl leading-none font-normal">Brew Buddy</h2>
+              <p className="text-[10px] text-[#D7C1A5]/80 uppercase tracking-[0.14em] mt-1">
+                Coffee Concierge · Region {region}
+              </p>
             </div>
+          </div>
 
-            <div aria-live="polite" className="flex-1 overflow-y-auto px-5 py-4 space-y-3 overscroll-contain">
-              {messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
-                >
-                  <div
-                    className={`max-w-[88%] px-3.5 py-2.5 text-xs leading-relaxed break-words ${
-                      m.role === "user"
-                        ? "bg-[#1F1915] text-[#FAF6F0]"
-                        : m.role === "error"
-                        ? "bg-[#F7E5DF] text-[#7D2B17] border border-[#DFB6AA]"
-                        : "bg-[#FAF6F0] text-[#1F1915] border border-[#E2D7C8]"
-                    }`}
-                  >
-                    {m.text}
-                  </div>
-                  {m.meta && (
-                    <p className="mt-1 text-[10px] text-[#6D6259] tabular-nums break-words max-w-full">
-                      {m.meta.route} · {m.meta.model} ·{" "}
-                      {m.meta.input_tokens + m.meta.output_tokens} tok · ₹
-                      {m.meta.cost_inr.toFixed(4)}
-                    </p>
-                  )}
-                </div>
-              ))}
-              {loading && <p className="text-xs text-[#6D6259]">Checking…</p>}
-            </div>
-
-            <form
-              onSubmit={handleFormSubmit}
-              className="p-4 border-t border-[#E2D7C8] bg-[#FAF6F0] flex items-center gap-2"
+          <div className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              onClick={resetChat}
+              aria-label="Reset conversation"
+              title="Reset conversation"
+              className="p-2 text-[#D7C1A5] hover:text-[#F3EBDD] focus-visible:outline-2 focus-visible:outline-[#9C6441]"
             >
-              <label htmlFor="brew-buddy-input" className="sr-only">
-                Ask Brew Buddy
-              </label>
-              <input
-                id="brew-buddy-input"
-                name="question"
-                type="text"
-                autoComplete="off"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about storage, brewing, orders…"
-                className="flex-1 min-w-0 min-h-[42px] px-3 bg-[#F5EFE6] border border-[#D9CEBF] text-sm text-[#1F1915] placeholder:text-[#7A6E65] focus-visible:outline-2 focus-visible:outline-[#464E39]"
-              />
-              <button
-                type="submit"
-                disabled={loading || !input.trim()}
-                aria-label="Send question"
-                className="min-w-[42px] min-h-[42px] bg-[#464E39] hover:bg-[#383F2D] disabled:opacity-50 text-[#FAF6F0] flex items-center justify-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#1F1915]"
-              >
-                <Send className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </form>
-          </motion.aside>
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              aria-label="Close Brew Buddy"
+              className="p-2 text-[#D7C1A5] hover:text-[#F3EBDD] focus-visible:outline-2 focus-visible:outline-[#9C6441]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="px-5 py-2.5 border-b border-[#261710]/10 bg-[#D7C1A5]/25 flex flex-wrap gap-1.5">
+          {SAMPLE_PROMPTS.map((sample) => (
+            <button
+              key={sample}
+              type="button"
+              onClick={() => void sendQuestion(sample)}
+              className="rounded-full px-3 py-1 text-[11px] bg-[#F3EBDD] border border-[#261710]/15 text-[#261710] hover:border-[#9C6441] transition-colors"
+            >
+              {sample}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          {messages.map((msg, idx) => (
+            <div
+              key={`${msg.role}-${idx}`}
+              className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
+            >
+              <div
+                className={`max-w-[85%] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                  msg.role === "user"
+                    ? "bg-[#261710] text-[#F3EBDD]"
+                    : msg.error
+                      ? "bg-[#9C6441]/15 border border-[#9C6441] text-[#261710]"
+                      : "bg-[#FBF7F0] border border-[#261710]/12 text-[#261710]"
+                }`}
+              >
+                {msg.text}
+              </div>
+              {msg.meta && (
+                <span className="text-[10px] text-[#542F20]/75 mt-1 tabular-nums">{msg.meta}</span>
+              )}
+            </div>
+          ))}
+          {loading && <p className="text-xs text-[#542F20]">Brewing an answer…</p>}
+          <div ref={bottomRef} />
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void sendQuestion(input);
+          }}
+          className="p-4 border-t border-[#261710]/12 bg-[#F3EBDD] flex items-center gap-2"
+        >
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask about storage, caffeine, or enter Order ID…"
+            aria-label="Ask Brew Buddy"
+            className="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-[#FBF7F0] border border-[#261710]/20 text-[#261710] placeholder:text-[#542F20]/60 focus:outline-none focus:border-[#9C6441]"
+          />
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            aria-label="Send message"
+            className="w-10 h-10 rounded-full bg-[#2B3B27] hover:bg-[#1E251B] disabled:opacity-45 text-[#F3EBDD] flex items-center justify-center shrink-0 transition-colors"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+      </aside>
+    </div>
   );
 }

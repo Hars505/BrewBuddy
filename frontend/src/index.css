@@ -1,41 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #F3EEE5;
-  --bg-ivory-bright: #F8F5EE;
-  --surface-limestone: #EAE2D4;
-  --ink-espresso: #261E18;
-  --ink-brown: #75695D;
-  --accent-olive: #40513D;
-  --accent-olive-hover: #334130;
-  --accent-copper: #B66D42;
-  --hairline: rgba(38, 30, 24, 0.14);
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --cream-ivory: #F3EBDD;
+  --oat-beige: #D7C1A5;
+  --caramel: #9C6441;
+  --roasted-brown: #542F20;
+  --deep-espresso: #261710;
+  --forest-charcoal: #1E251B;
+  --olive-cta: #2B3B27;
+  --ease-film: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  background-color: var(--bg-ivory);
-  color: var(--ink-espresso);
+  background-color: var(--cream-ivory);
+  color: var(--deep-espresso);
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg-ivory);
-  color: var(--ink-espresso);
+  background-color: var(--cream-ivory);
+  color: var(--deep-espresso);
   font-family: "DM Sans", system-ui, -apple-system, sans-serif;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: rgba(64, 81, 61, 0.14);
 }
 
 ::selection {
-  background-color: rgba(182, 109, 66, 0.22);
-  color: var(--ink-espresso);
+  background-color: rgba(156, 100, 65, 0.25);
+  color: var(--deep-espresso);
 }
 
 .font-display {
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
 }
 
 .tabular-nums {
@@ -47,12 +44,27 @@ a {
   touch-action: manipulation;
 }
 
-/* Restrained link underline reveal */
-.link-underline {
+/* Smooth CSS grid height accordion */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease-film);
+}
+
+.faq-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+/* Subtle link underline reveal */
+.film-link {
   position: relative;
 }
 
-.link-underline::after {
+.film-link::after {
   content: "";
   position: absolute;
   left: 0;
@@ -62,109 +74,12 @@ a {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 240ms var(--ease-editorial);
+  transition: transform 260ms var(--ease-film);
 }
 
-.link-underline:hover::after,
-.link-underline:focus-visible::after {
+.film-link:hover::after,
+.film-link:focus-visible::after {
   transform: scaleX(1);
-}
-
-/* KVART-inspired liquid wave inside preloader */
-@keyframes wave-slide {
-  to {
-    transform: translateX(-100px);
-  }
-}
-
-.preloader-wave {
-  animation: 1.2s linear infinite wave-slide;
-}
-
-/* KVART-inspired vertical scroll drip line */
-@keyframes drip-line {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-    opacity: 0;
-  }
-  35% {
-    transform: scaleY(1);
-    transform-origin: top;
-    opacity: 0.85;
-  }
-  70% {
-    transform: scaleY(1);
-    transform-origin: bottom;
-    opacity: 0.85;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
-    opacity: 0;
-  }
-}
-
-.hero-drip-line {
-  width: 1px;
-  height: 44px;
-  background: linear-gradient(to bottom, var(--ink-espresso), transparent);
-  animation: drip-line 2.2s var(--ease-editorial) infinite;
-}
-
-/* KVART-inspired rotating stamp seal */
-@keyframes stamp-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.editorial-stamp {
-  animation: stamp-spin 20s linear infinite;
-}
-
-/* KVART-inspired wipe-fill row hover (.menu__row) */
-.kvart-row {
-  position: relative;
-  isolation: isolate;
-  transition: color 420ms var(--ease-editorial);
-}
-
-.kvart-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--ink-espresso);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 450ms var(--ease-editorial);
-}
-
-.kvart-row:hover {
-  color: var(--bg-ivory);
-}
-
-.kvart-row:hover::before {
-  transform: scaleY(1);
-  transform-origin: top;
-}
-
-.kvart-row .kvart-row-left {
-  transition: transform 450ms var(--ease-editorial);
-}
-
-.kvart-row .kvart-row-right {
-  transition: transform 450ms var(--ease-editorial), color 420ms var(--ease-editorial);
-}
-
-.kvart-row:hover .kvart-row-left {
-  transform: translateX(10px);
-}
-
-.kvart-row:hover .kvart-row-right {
-  transform: translateX(-10px);
-  color: #EAE2D4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -175,10 +90,5 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .preloader-wave,
-  .hero-drip-line,
-  .editorial-stamp {
-    animation: none !important;
   }
 }

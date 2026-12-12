@@ -1,36 +1,64 @@
 {
-  "heroHeadlineLines": ["Cold brew.", "No rush."],
-  "heroBody": "Single-origin Chikmagalur Arabica. Slow-steeped cold. Bottled fresh.",
-  "heroCta": "Shop the 6-pack",
-  "heroImageUrl": "/images/hero-cold-brew.png",
-  "manifestoNumber": "02",
-  "manifestoHeadline": "Good coffee doesn't need shortcuts.",
-  "manifestoBody": "We start with single-origin Chikmagalur Arabica, take our time with cold extraction, and bottle a coffee that lets the beans speak for themselves.",
-  "processHeadline": "Good things take time.",
-  "processStages": [
+  "heroHeadlineLead": "From",
+  "heroHeadlineAccent": "bean",
+  "heroHeadlineTail": "to bottle.",
+  "heroSubline": "A 16-hour journey. In every sip.",
+  "heroCta": "Get your 6-pack",
+  "heroImageUrl": "/images/hero-beans.webp",
+  "finalPourImageUrl": "/images/final-pour.webp",
+  "journeyHeadline": "The 16-Hour Cold Extraction",
+  "stages": [
     {
       "id": "roast",
-      "step": "01 — ROAST",
-      "title": "Single-origin Chikmagalur Arabica.",
-      "detail": "Roasted in small batches for natural chocolate depth without burnt bitterness.",
-      "imageUrl": "/images/stage-roast.png"
+      "number": "01",
+      "label": "Roast",
+      "subtitle": "Unlocking rich aromas with care.",
+      "detail": "Single-origin Chikmagalur Arabica roasted in small drum batches to develop cacao sweetness without burnt bitterness.",
+      "imageUrl": "/images/stage-roast.webp",
+      "imageSmallUrl": "/images/stage-roast-760.webp"
+    },
+    {
+      "id": "grind",
+      "number": "02",
+      "label": "Grind",
+      "subtitle": "For a finer brew.",
+      "detail": "Beans drop through precision steel burrs into an even coarse grind crafted specifically for cold extraction.",
+      "imageUrl": "/images/stage-grind.webp",
+      "imageSmallUrl": "/images/stage-grind-760.webp"
     },
     {
       "id": "steep",
-      "step": "02 — STEEP",
-      "title": "16-hour slow cold extraction.",
-      "detail": "Coarse-ground beans steeped 1:8 in cold RO water to preserve smooth aromatics.",
-      "imageUrl": "/images/stage-steep.png"
+      "number": "03",
+      "label": "Steep",
+      "subtitle": "For 16 hours.",
+      "detail": "Visual extraction representation: coarse grounds rest 1:8 in chilled RO-purified water for 16:00 hours.",
+      "imageUrl": "/images/stage-steep.webp",
+      "imageSmallUrl": "/images/stage-steep-760.webp",
+      "highlightClock": "16:00 HOURS"
+    },
+    {
+      "id": "filter",
+      "number": "04",
+      "label": "Filter",
+      "subtitle": "Slow drip clarity.",
+      "detail": "Fine-filtered twice so every glass pours clean, velvety, and free of sediment.",
+      "imageUrl": "/images/stage-filter.webp",
+      "imageSmallUrl": "/images/stage-filter-760.webp"
     },
     {
       "id": "bottle",
-      "step": "03 — BOTTLE",
-      "title": "Freshly bottled and kept chilled.",
-      "detail": "Double-filtered into 200 ml glass bottles and held continuously at 2–6°C.",
-      "imageUrl": "/images/stage-bottle.png"
+      "number": "05",
+      "label": "Bottle",
+      "subtitle": "Fresh and chilled.",
+      "detail": "Filled into 200 ml amber glass bottles and held chilled at 2–6°C to preserve delicate aromatics.",
+      "imageUrl": "/images/stage-bottle.webp",
+      "imageSmallUrl": "/images/stage-bottle-760.webp"
     }
   ],
-  "menuHeadline": "Find your brew.",
-  "reviewsHeadline": "Coffee worth coming back to.",
-  "purchaseHeadline": "Make room for better coffee."
+  "finalPourSpec": "16 hours cold steeped · 0 g added sugar · Approx. 145 mg caffeine per 200 ml bottle",
+  "discoveryHeadline": "Choose your brew.",
+  "packagingHeadlineLead": "Make room for",
+  "packagingHeadlineAccent": "better",
+  "packagingHeadlineTail": "coffee.",
+  "reviewsHeadline": "Coffee worth coming back to."
 }

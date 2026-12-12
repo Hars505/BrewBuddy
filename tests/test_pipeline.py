@@ -174,3 +174,81 @@ def test_ae_region_uses_ae_cache_and_dubai_overlay(monkeypatch):
 
     r_order_in = pipe.answer("Where is my order?", region="IN")
     assert "support@dailybrew.in" in r_order_in["answer"]
+
+
+def test_english_shelf_life_retrieves_kb012_and_kb001(monkeypatch):
+    import optimized
+
+    seen = {}
+
+    def fake_llm(system: str, user: str, tier: str = "strong"):
+        seen["system"] = system
+        return {
+            "text": "Unopened lasts 60 days refrigerated at 2–6°C; opened finish within 7 days.",
+            "input_tokens": 110,
+            "output_tokens": 16,
+            "provider": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "cost_inr": 0.001,
+        }
+
+    monkeypatch.setattr(optimized, "call_llm_with_meta", fake_llm)
+    pipe = optimized.BrewBuddyPipeline()
+    res = pipe.answer("How long does cold brew last?")
+    assert "kb-012" in res["retrieved_ids"]
+    assert "kb-001" in res["retrieved_ids"]
+
+
+def test_order_id_followup_resolves_real_order_and_yes_remembers_context(monkeypatch):
+    import optimized
+
+    seen_prompts = []
+
+    def fake_llm(system: str, user: str, tier: str = "strong"):
+        seen_prompts.append(system)
+        return {
+            "text": "Hazelnut Cold Brew has approx. 145 mg caffeine per 200 ml bottle.",
+            "input_tokens": 140,
+            "output_tokens": 18,
+            "provider": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "cost_inr": 0.001,
+        }
+
+    monkeypatch.setattr(optimized, "call_llm_with_meta", fake_llm)
+    pipe = optimized.BrewBuddyPipeline()
+
+    # Turn 1 -> Order ID lookup directly in Python (0 LLM tokens!)
+    r_oid = pipe.answer(
+        "DB10568",
+        history=[
+            {"role": "user", "text": "Where is my order?"},
+            {"role": "assistant", "text": "Please share your Order ID (e.g., DB10231) and email support@dailybrew.in."},
+        ],
+    )
+    assert r_oid["route"] == "rule_order_lookup"
+    assert r_oid["input_tokens"] == 0
+    assert "DB10568" in r_oid["answer"]
+
+    # Turn 2 -> Affirmative "yes" after support offer stays contextual & helpful (0 tokens)
+    r_yes = pipe.answer(
+        "yes",
+        history=[
+            {"role": "user", "text": "Can you help me?"},
+            {"role": "assistant", "text": "Would you like me to connect you to support@dailybrew.in?"},
+        ],
+    )
+    assert r_yes["route"] == "rule_support_followup"
+    assert "support@dailybrew.in" in r_yes["answer"]
+
+    # Turn 3 -> Pronoun/topic follow-up injects prior context into both BM25 & LLM system prompt
+    r_follow = pipe.answer(
+        "what about hazelnut?",
+        history=[
+            {"role": "user", "text": "How much caffeine in Classic Cold Brew?"},
+            {"role": "assistant", "text": "Classic Cold Brew has 150 mg caffeine per 200 ml bottle."},
+        ],
+    )
+    assert "CONVERSATION HISTORY" in seen_prompts[-1]
+    assert "How much caffeine in Classic Cold Brew?" in seen_prompts[-1]
+    assert "kb-007" in r_follow["retrieved_ids"]

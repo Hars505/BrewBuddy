@@ -13,7 +13,8 @@ Daily Brew is an Indian D2C coffee brand assignment combining:
 - `kb/` — Flat knowledge base files (`kb-001.md`..`kb-018.md`). **Never put subdirectories inside `kb/`.**
 - `regions/` — Dubai expansion config (`regions.json`, `global/`, `in/`, `ae/`). Kept outside `kb/` so `baseline.py` `glob("kb/*")` never opens a directory.
 - `eval/` — `questions.txt` (15 distinct questions), `expected.md`, `run_eval.py`, `cache_sim.py`, `judge.py`.
-- `frontend/` — React + Vite + Tailwind + `lucide-react` 375 px storefront + `BrewBuddyDrawer`.
+- `frontend/` — React + Vite + GSAP ScrollTrigger + Tailwind + `lucide-react` 375 px storefront + `BrewBuddyDrawer`.
+- `support_tool/` — Part C SQLite-indexed internal orders (`orders.csv`) & tickets (`tickets.csv`) triage CLI and `/support` web dashboard.
 
 ## Commands
 - Install Python deps: `pip install -r requirements.txt`

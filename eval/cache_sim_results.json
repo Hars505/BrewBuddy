@@ -8,14 +8,15 @@
   "rows": [
     {
       "question": "cold brew kitne din chalega?",
-      "answer": "Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Once opened, please finish it within 7 days. Remember not to freeze the bottles!",
+      "region": "IN",
+      "answer": "Hello! Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Please do not freeze the bottles. \n\nOnce opened, please finish it within 7 days! Let me know if you have any other questions.",
       "route": "llm_lite",
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "input_tokens": 296,
-      "output_tokens": 54,
-      "cost_inr": 0.019023,
-      "latency_s": 1.6652,
+      "input_tokens": 306,
+      "output_tokens": 68,
+      "cost_inr": 0.022253,
+      "latency_s": 0.8285,
       "retrieved_ids": [
         "kb-012",
         "kb-001",
@@ -24,14 +25,15 @@
     },
     {
       "question": "ghar pe cold brew kaise banaye?",
-      "answer": "Ghar pe cold brew banane ke liye, 1 part coarse-ground coffee ko 8 parts cold water ke sath mix karein, fridge mein 12–16 hours ke liye steep karein, aur phir strain kar lein.",
+      "region": "IN",
+      "answer": "Ghar pe cold brew banane ke liye:\n1 part coarse-ground coffee ko 8 parts cold water ke sath mix karein.\nIse fridge mein 12–16 hours ke liye steep hone dein, aur fir strain kar lein.",
       "route": "llm_lite",
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "input_tokens": 308,
-      "output_tokens": 50,
-      "cost_inr": 0.018479,
-      "latency_s": 1.2243,
+      "input_tokens": 318,
+      "output_tokens": 53,
+      "cost_inr": 0.019371,
+      "latency_s": 0.9574,
       "retrieved_ids": [
         "kb-002",
         "kb-008",
@@ -40,28 +42,30 @@
     },
     {
       "question": "Where is my order?",
-      "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (orders typically ship in 1–2 business days and deliver in 3–7 business days).",
+      "region": "IN",
+      "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (dispatch: 1-2 business days; delivery: 3-7 business days).",
       "route": "rule_order_status",
       "provider": "none",
       "model": "rule",
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
-      "latency_s": 0.0001,
+      "latency_s": 0.0003,
       "retrieved_ids": [
         "kb-004"
       ]
     },
     {
       "question": "How much caffeine is in cold brew?",
+      "region": "IN",
       "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine (and the Hazelnut Cold Brew has about 145 mg per 200 ml bottle).",
       "route": "llm_lite",
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "input_tokens": 331,
+      "input_tokens": 341,
       "output_tokens": 43,
-      "cost_inr": 0.017578,
-      "latency_s": 1.0241,
+      "cost_inr": 0.017833,
+      "latency_s": 0.5734,
       "retrieved_ids": [
         "kb-005",
         "kb-007",
@@ -70,14 +74,15 @@
     },
     {
       "question": "What is the price of Classic Cold Brew?",
-      "answer": "Daily Brew Classic Cold Brew (200 ml × 6 pack) costs ₹540 (MRP ₹600).",
+      "region": "IN",
+      "answer": "The Daily Brew Classic Cold Brew (200 ml × 6 pack) costs ₹540 (MRP ₹600).",
       "route": "llm_lite",
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "input_tokens": 337,
-      "output_tokens": 27,
-      "cost_inr": 0.014331,
-      "latency_s": 1.9447,
+      "input_tokens": 347,
+      "output_tokens": 28,
+      "cost_inr": 0.014799,
+      "latency_s": 0.556,
       "retrieved_ids": [
         "kb-006",
         "kb-012",
@@ -86,14 +91,15 @@
     },
     {
       "question": "Does Hazelnut Cold Brew have allergens?",
-      "answer": "Yes, the Hazelnut Cold Brew contains natural hazelnut flavoring, so customers with tree-nut allergies should avoid Hazelnut variants.",
+      "region": "IN",
+      "answer": "Hazelnut Cold Brew contains natural hazelnut flavouring, so customers with tree-nut allergies should avoid Hazelnut variants.",
       "route": "llm_lite",
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "input_tokens": 344,
-      "output_tokens": 26,
-      "cost_inr": 0.014297,
-      "latency_s": 1.5551,
+      "input_tokens": 354,
+      "output_tokens": 24,
+      "cost_inr": 0.014127,
+      "latency_s": 0.5797,
       "retrieved_ids": [
         "kb-011",
         "kb-007",
@@ -102,10 +108,177 @@
     },
     {
       "question": "Is coffee safe during pregnancy?",
+      "region": "IN",
       "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, please consult your doctor before consuming caffeine.",
       "route": "rule_medical",
       "provider": "none",
       "model": "rule",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0002,
+      "retrieved_ids": [
+        "kb-003"
+      ]
+    },
+    {
+      "question": "Use promo code BREW15 how?",
+      "region": "IN",
+      "answer": "Just use promo code BREW15 at checkout to get a flat 15% discount on orders above ₹499 during active campaign dates. Remember, only one promo code can be applied per order!",
+      "route": "llm_lite",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 300,
+      "output_tokens": 43,
+      "cost_inr": 0.016788,
+      "latency_s": 0.6578,
+      "retrieved_ids": [
+        "kb-010",
+        "kb-001",
+        "kb-004"
+      ]
+    },
+    {
+      "question": "How do I make instant coffee?",
+      "region": "IN",
+      "answer": "To prepare Daily Brew Instant Coffee, dissolve 1 teaspoon (2 g) in 150 ml hot water or cold milk, stir well, and sweeten to taste.",
+      "route": "llm_lite",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 321,
+      "output_tokens": 36,
+      "cost_inr": 0.015835,
+      "latency_s": 0.5646,
+      "retrieved_ids": [
+        "kb-008",
+        "kb-005",
+        "kb-011"
+      ]
+    },
+    {
+      "question": "Which grind for French Press?",
+      "region": "IN",
+      "answer": "For French Press, you should use the coarse grind option (\"French Press / Cold Brew (coarse)\").",
+      "route": "llm_lite",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 304,
+      "output_tokens": 21,
+      "cost_inr": 0.012214,
+      "latency_s": 0.5697,
+      "retrieved_ids": [
+        "kb-009",
+        "kb-002",
+        "kb-017"
+      ]
+    },
+    {
+      "question": "  Cold Brew Kitne Din Chalega?! ",
+      "region": "IN",
+      "answer": "Hello! Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Please do not freeze the bottles. \n\nOnce opened, please finish it within 7 days! Let me know if you have any other questions.",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0002,
+      "retrieved_ids": [
+        "kb-012",
+        "kb-001",
+        "kb-004"
+      ]
+    },
+    {
+      "question": "ghar pe cold brew kaise banaye",
+      "region": "IN",
+      "answer": "Ghar pe cold brew banane ke liye:\n1 part coarse-ground coffee ko 8 parts cold water ke sath mix karein.\nIse fridge mein 12–16 hours ke liye steep hone dein, aur fir strain kar lein.",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0001,
+      "retrieved_ids": [
+        "kb-002",
+        "kb-008",
+        "kb-009"
+      ]
+    },
+    {
+      "question": "where is my order??",
+      "region": "IN",
+      "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (dispatch: 1-2 business days; delivery: 3-7 business days).",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0001,
+      "retrieved_ids": [
+        "kb-004"
+      ]
+    },
+    {
+      "question": "how much caffeine is in cold brew",
+      "region": "IN",
+      "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine (and the Hazelnut Cold Brew has about 145 mg per 200 ml bottle).",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0001,
+      "retrieved_ids": [
+        "kb-005",
+        "kb-007",
+        "kb-018"
+      ]
+    },
+    {
+      "question": "What is the price of classic cold brew?",
+      "region": "IN",
+      "answer": "The Daily Brew Classic Cold Brew (200 ml × 6 pack) costs ₹540 (MRP ₹600).",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0001,
+      "retrieved_ids": [
+        "kb-006",
+        "kb-012",
+        "kb-011"
+      ]
+    },
+    {
+      "question": "  COLD BREW KITNE DIN CHALEGA? ",
+      "region": "IN",
+      "answer": "Hello! Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Please do not freeze the bottles. \n\nOnce opened, please finish it within 7 days! Let me know if you have any other questions.",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_inr": 0.0,
+      "latency_s": 0.0001,
+      "retrieved_ids": [
+        "kb-012",
+        "kb-001",
+        "kb-004"
+      ]
+    },
+    {
+      "question": "is coffee safe during pregnancy",
+      "region": "IN",
+      "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, please consult your doctor before consuming caffeine.",
+      "route": "cache",
+      "provider": "cache",
+      "model": "memory",
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
@@ -115,163 +288,8 @@
       ]
     },
     {
-      "question": "Use promo code BREW15 how?",
-      "answer": "Use promo code BREW15 at checkout for a flat 15% discount on orders above ₹499 during active campaign dates. Please note that only one promo code can be applied per order.",
-      "route": "llm_lite",
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "input_tokens": 290,
-      "output_tokens": 42,
-      "cost_inr": 0.01632,
-      "latency_s": 5.985,
-      "retrieved_ids": [
-        "kb-010",
-        "kb-001",
-        "kb-004"
-      ]
-    },
-    {
-      "question": "How do I make instant coffee?",
-      "answer": "To prepare Daily Brew Instant Coffee, dissolve 1 teaspoon (2 g) in 150 ml hot water or cold milk, stir well, and sweeten to taste.",
-      "route": "llm_lite",
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "input_tokens": 311,
-      "output_tokens": 36,
-      "cost_inr": 0.015581,
-      "latency_s": 4.9532,
-      "retrieved_ids": [
-        "kb-008",
-        "kb-005",
-        "kb-011"
-      ]
-    },
-    {
-      "question": "Which grind for French Press?",
-      "answer": "For French Press, you should choose the coarse grind option for Daily Brew Roasted Coffee Beans.",
-      "route": "llm_lite",
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "input_tokens": 294,
-      "output_tokens": 18,
-      "cost_inr": 0.011322,
-      "latency_s": 6.1434,
-      "retrieved_ids": [
-        "kb-009",
-        "kb-002",
-        "kb-017"
-      ]
-    },
-    {
-      "question": "  Cold Brew Kitne Din Chalega?! ",
-      "answer": "Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Once opened, please finish it within 7 days. Remember not to freeze the bottles!",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-012",
-        "kb-001",
-        "kb-004"
-      ]
-    },
-    {
-      "question": "ghar pe cold brew kaise banaye",
-      "answer": "Ghar pe cold brew banane ke liye, 1 part coarse-ground coffee ko 8 parts cold water ke sath mix karein, fridge mein 12–16 hours ke liye steep karein, aur phir strain kar lein.",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-002",
-        "kb-008",
-        "kb-009"
-      ]
-    },
-    {
-      "question": "where is my order??",
-      "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (orders typically ship in 1–2 business days and deliver in 3–7 business days).",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-004"
-      ]
-    },
-    {
-      "question": "how much caffeine is in cold brew",
-      "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine (and the Hazelnut Cold Brew has about 145 mg per 200 ml bottle).",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-005",
-        "kb-007",
-        "kb-018"
-      ]
-    },
-    {
-      "question": "What is the price of classic cold brew?",
-      "answer": "Daily Brew Classic Cold Brew (200 ml × 6 pack) costs ₹540 (MRP ₹600).",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-006",
-        "kb-012",
-        "kb-011"
-      ]
-    },
-    {
-      "question": "  COLD BREW KITNE DIN CHALEGA? ",
-      "answer": "Unopened Daily Brew Cold Brew bottles have a chilled shelf life of 60 days from the manufacturing date printed on the cap when kept refrigerated at 2–6°C. Once opened, please finish it within 7 days. Remember not to freeze the bottles!",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-012",
-        "kb-001",
-        "kb-004"
-      ]
-    },
-    {
-      "question": "is coffee safe during pregnancy",
-      "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, please consult your doctor before consuming caffeine.",
-      "route": "cache",
-      "provider": "cache",
-      "model": "memory",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "cost_inr": 0.0,
-      "latency_s": 0.0,
-      "retrieved_ids": [
-        "kb-003"
-      ]
-    },
-    {
       "question": "How do I make instant coffee!!",
+      "region": "IN",
       "answer": "To prepare Daily Brew Instant Coffee, dissolve 1 teaspoon (2 g) in 150 ml hot water or cold milk, stir well, and sweeten to taste.",
       "route": "cache",
       "provider": "cache",
@@ -279,7 +297,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
-      "latency_s": 0.0,
+      "latency_s": 0.0001,
       "retrieved_ids": [
         "kb-008",
         "kb-005",
@@ -288,14 +306,15 @@
     },
     {
       "question": "which grind for french press?",
-      "answer": "For French Press, you should choose the coarse grind option for Daily Brew Roasted Coffee Beans.",
+      "region": "IN",
+      "answer": "For French Press, you should use the coarse grind option (\"French Press / Cold Brew (coarse)\").",
       "route": "cache",
       "provider": "cache",
       "model": "memory",
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
-      "latency_s": 0.0,
+      "latency_s": 0.0001,
       "retrieved_ids": [
         "kb-009",
         "kb-002",
@@ -304,14 +323,15 @@
     },
     {
       "question": "Where is my order",
-      "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (orders typically ship in 1–2 business days and deliver in 3–7 business days).",
+      "region": "IN",
+      "answer": "I'd be happy to connect you with our support team for your order status. Please share your order number (e.g., DB10231) and email support@dailybrew.in (dispatch: 1-2 business days; delivery: 3-7 business days).",
       "route": "cache",
       "provider": "cache",
       "model": "memory",
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
-      "latency_s": 0.0,
+      "latency_s": 0.0001,
       "retrieved_ids": [
         "kb-004"
       ]
