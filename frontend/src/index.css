@@ -35,6 +35,10 @@ body {
   font-family: "Cormorant Garamond", Georgia, serif;
 }
 
+.font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -80,6 +84,16 @@ a {
 .film-link:hover::after,
 .film-link:focus-visible::after {
   transform: scaleX(1);
+}
+
+@keyframes wave-slide {
+  to {
+    transform: translateX(-100px);
+  }
+}
+
+.preloader-wave {
+  animation: 1.2s linear infinite wave-slide;
 }
 
 @media (prefers-reduced-motion: reduce) {

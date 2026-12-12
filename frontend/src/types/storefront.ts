@@ -52,15 +52,25 @@ export interface OfferConfig {
   endDate: string;
 }
 
+export interface ChapterMetadata {
+  row1Left: string;
+  row1Right: string;
+  row2Left: string;
+  row2Right: string;
+}
+
 export interface JourneyStage {
   id: "roast" | "grind" | "steep" | "filter" | "bottle";
   number: string;
+  chapterLabel: string;
   label: string;
+  headingLine1: string;
+  headingLine2: string;
   subtitle: string;
   detail: string;
+  metadata: ChapterMetadata;
   imageUrl: string;
   imageSmallUrl: string;
-  highlightClock?: string;
 }
 
 export interface LandingData {

@@ -5,7 +5,7 @@ import type { ProductData } from "../types/storefront";
 interface CustomerExperienceProps {
   headline: string;
   product: ProductData;
-  onOpenChat: () => void;
+  onOpenChat: (initialQuestion?: string) => void;
 }
 
 /**
@@ -23,7 +23,7 @@ export function CustomerExperience({ headline, product, onOpenChat }: CustomerEx
     <section
       id="faq"
       aria-label="Customer reviews, ingredients, and frequently asked questions"
-      className="bg-[#F3EBDD] pt-16 sm:pt-20 pb-20 sm:pb-28"
+      className="scroll-mt-28 bg-[#F3EBDD] pt-16 sm:pt-20 pb-20 sm:pb-28"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-16">
         {/* Row 1: Editorial Single Customer Quote + Refrigeration / Ingredients */}
@@ -110,7 +110,7 @@ export function CustomerExperience({ headline, product, onOpenChat }: CustomerEx
             </p>
             <button
               type="button"
-              onClick={onOpenChat}
+              onClick={() => onOpenChat()}
               className="inline-flex items-center gap-1.5 pt-2 text-xs sm:text-sm font-medium text-[#2B3B27] hover:text-[#261710] film-link"
             >
               <span>Still have a question? Contact Brew Buddy</span>

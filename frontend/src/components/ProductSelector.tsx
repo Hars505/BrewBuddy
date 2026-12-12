@@ -18,9 +18,10 @@ interface ProductSelectorProps {
   region: RegionCode;
   onRegionChange: (next: RegionCode) => void;
   onAddPack: (product: ProductData) => void;
+  onOpenChat?: (initialQuestion?: string) => void;
 }
 
-/** Sunlit bottle + forest-green 6-pack carton reveal with two-variant switcher. */
+/** Quiet, spacious packaging reveal matching the editorial composition. */
 export function ProductSelector({
   landing,
   options,
@@ -35,7 +36,6 @@ export function ProductSelector({
 }: ProductSelectorProps) {
   const aePrice = region === "AE" ? product?.regionalPricing?.AE : undefined;
   const unitPrice = aePrice ? aePrice.price : (product?.priceInr ?? 590);
-  const unitMrp = aePrice ? aePrice.mrp : (product?.mrpInr ?? 650);
   const symbol = aePrice ? aePrice.symbol : "₹";
 
   const promoCheck =
@@ -47,31 +47,51 @@ export function ProductSelector({
     <section
       id="discovery"
       aria-labelledby="discovery-heading"
-      className="bg-[#F3EBDD] border-b border-[#261710]/12 py-16 sm:py-24"
+      className="scroll-mt-28 bg-[#F3EBDD] border-b border-[#261710]/10 py-16 sm:py-24"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left: Variant Toggle + Editorial Packaging Copy + Price + Add to Cart pill */}
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         <div className="lg:col-span-5 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#542F20]">
-              <span>{product?.shortTabLabel ?? landing.discoveryHeadline}</span>
-              <span className="w-8 h-px bg-[#9C6441]" aria-hidden="true" />
-            </span>
+          <div className="flex items-center justify-between gap-4">
+            <div role="tablist" aria-label="Choose brew variant" className="inline-flex gap-6 border-b border-[#261710]/12">
+              {options.map((opt) => {
+                const active = opt.id === selectedId;
+                return (
+                  <button
+                    key={opt.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => onSelect(opt.id)}
+                    className={`relative pb-2 text-xs uppercase tracking-[0.12em] transition-colors ${
+                      active ? "text-[#261710] font-medium" : "text-[#542F20]/55 hover:text-[#261710]"
+                    }`}
+                  >
+                    {opt.label.replace(" Cold Brew", "")}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#9C6441]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-            <div className="inline-flex rounded-full border border-[#261710]/20 p-0.5 text-[11px]">
+            <div className="inline-flex gap-2 text-[11px] text-[#542F20]/70">
               {(["IN", "AE"] as RegionCode[]).map((code) => (
                 <button
                   key={code}
                   type="button"
                   aria-pressed={region === code}
                   onClick={() => onRegionChange(code)}
-                  className={`rounded-full px-2.5 py-0.5 transition-colors duration-200 ${
+                  className={`px-2 py-0.5 rounded-full transition-colors ${
                     region === code
                       ? "bg-[#261710] text-[#F3EBDD]"
-                      : "text-[#542F20] hover:text-[#261710]"
+                      : "hover:text-[#261710]"
                   }`}
                 >
-                  {code === "IN" ? "India · ₹" : "Dubai · AED"}
+                  {code}
                 </button>
               ))}
             </div>
@@ -86,82 +106,41 @@ export function ProductSelector({
             {landing.packagingHeadlineTail}
           </h2>
 
-          {/* Clean two-variant selector */}
-          <div role="tablist" aria-label="Choose your brew variant" className="inline-flex border-b border-[#261710]/15 gap-6">
-            {options.map((opt) => {
-              const active = opt.id === selectedId;
-              return (
-                <button
-                  key={opt.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => onSelect(opt.id)}
-                  className={`relative pb-2.5 text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9C6441] ${
-                    active ? "text-[#261710]" : "text-[#542F20]/60 hover:text-[#261710]"
-                  }`}
-                >
-                  {opt.label}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#9C6441]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
           {product && (
-            <div className="space-y-5">
-              <p className="text-sm sm:text-base text-[#542F20] leading-relaxed max-w-[38ch] min-h-[48px]">
+            <div className="space-y-6">
+              <p className="text-sm text-[#542F20] leading-relaxed max-w-[34ch]">
                 {product.tagline}
               </p>
 
-              <div className="flex flex-wrap items-baseline gap-3 text-sm sm:text-base text-[#261710] tabular-nums">
+              <div className="flex items-baseline gap-3 text-sm text-[#261710] tabular-nums">
                 <span>{product.packSize}</span>
                 <span className="text-[#542F20]/35">|</span>
                 <span className="text-2xl font-medium">
                   {symbol}
                   {unitPrice}
                 </span>
-                {unitMrp > unitPrice && (
-                  <span className="text-xs line-through text-[#542F20]/60">
-                    MRP {symbol}
-                    {unitMrp}
-                  </span>
-                )}
                 {promoCheck?.promoApplied && (
-                  <span className="text-xs font-medium text-[#2B3B27] bg-[#D7C1A5]/45 px-2.5 py-0.5 rounded-full">
-                    {promoCheck.appliedCode}: {symbol}
-                    {promoCheck.finalTotal} in cart
+                  <span className="text-xs text-[#2B3B27]">
+                    ({promoCheck.appliedCode}: {symbol}
+                    {promoCheck.finalTotal})
                   </span>
                 )}
               </div>
 
-              {aePrice && <p className="text-xs text-[#542F20]">{aePrice.deliveryNote}</p>}
-
-              <div className="pt-1 flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => onAddPack(product)}
-                  className="inline-flex items-center gap-2 rounded-full px-7 py-3 bg-[#2B3B27] hover:bg-[#1E251B] text-[#F3EBDD] text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#261710]"
-                >
-                  <span>Add to Cart</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <span className="text-xs text-[#542F20]/80 tabular-nums">
-                  ~{product.caffeinePerBottleMg} mg caffeine · 0 g sugar
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={() => onAddPack(product)}
+                className="inline-flex items-center gap-2 rounded-full px-7 py-3 bg-[#2B3B27] hover:bg-[#1E251B] text-[#F3EBDD] text-xs sm:text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#261710]"
+              >
+                <span>Add to Cart</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
           )}
         </div>
 
-        {/* Right: Studio Six-Pack Box & Bottle Photograph */}
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden bg-[#D7C1A5]/30 aspect-[4/3]">
+          <div className="overflow-hidden bg-[#D7C1A5]/30 aspect-[4/3]">
             {product?.imageUrl && (
               <img
                 key={product.id}

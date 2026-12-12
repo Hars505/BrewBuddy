@@ -1,15 +1,16 @@
-import { MessageCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BrewBuddyDrawer } from "./components/BrewBuddyDrawer";
+import { BrewBuddyTrigger } from "./components/BrewBuddyTrigger";
 import { CartDrawer } from "./components/CartDrawer";
 import { CustomerExperience } from "./components/CustomerExperience";
 import { FinalPour } from "./components/FinalPour";
 import { Footer, type PolicyTopic } from "./components/Footer";
-import { Hero } from "./components/Hero";
-import { JourneyExperience } from "./components/JourneyExperience";
-import { Navbar } from "./components/Navbar";
+import { OpeningExperience } from "./components/OpeningExperience";
+import { PersistentNavigation } from "./components/PersistentNavigation";
 import { PolicyModal } from "./components/PolicyModal";
+import { Preloader } from "./components/Preloader";
 import { ProductSelector } from "./components/ProductSelector";
+import { StorytellingContainer } from "./components/StorytellingContainer";
 import type { LandingData, OfferConfig, ProductData, RegionCode } from "./types/storefront";
 import {
   addCartEntry,
@@ -38,7 +39,10 @@ export default function App() {
   );
   const [cartOpen, setCartOpen] = useState(false);
   const [buddyOpen, setBuddyOpen] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [policyTopic, setPolicyTopic] = useState<PolicyTopic>(null);
+
+
 
   const effectiveDate = getEffectiveDateString(
     typeof window !== "undefined" ? window.location.search : "",
@@ -84,6 +88,13 @@ export default function App() {
     };
   }, []);
 
+  const handleOpenChat = useCallback((initialQuestion?: string) => {
+    if (initialQuestion) {
+      setPendingQuestion(initialQuestion);
+    }
+    setBuddyOpen(true);
+  }, []);
+
   function handleAddToCart(product: ProductData, quantity: number = 1) {
     setCartEntries((prev) => addCartEntry(prev, product.id, quantity));
     setCartOpen(true);
@@ -102,6 +113,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F3EBDD] text-[#261710]">
+      <Preloader />
       <a
         href="#discovery"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#261710] focus:text-[#F3EBDD] focus:px-3 focus:py-2 text-xs"
@@ -109,18 +121,19 @@ export default function App() {
         Skip to brew selection
       </a>
 
-      <Navbar
+      <PersistentNavigation
         offer={offer}
         effectiveDate={effectiveDate}
         region={region}
         cartCount={totalCartCount}
         onOpenCart={() => setCartOpen(true)}
+        onOpenChat={handleOpenChat}
       />
 
       <main>
-        {landing && <Hero landing={landing} />}
+        {landing && <OpeningExperience landing={landing} />}
 
-        {landing && <JourneyExperience stages={landing.stages} />}
+        {landing && <StorytellingContainer stages={landing.stages} />}
 
         {landing && (
           <FinalPour
@@ -149,6 +162,7 @@ export default function App() {
             region={region}
             onRegionChange={setRegion}
             onAddPack={(p) => handleAddToCart(p, 1)}
+            onOpenChat={handleOpenChat}
           />
         )}
 
@@ -156,28 +170,17 @@ export default function App() {
           <CustomerExperience
             headline={landing?.reviewsHeadline ?? "Coffee worth coming back to."}
             product={activeProduct}
-            onOpenChat={() => setBuddyOpen(true)}
+            onOpenChat={handleOpenChat}
           />
         )}
       </main>
 
       <Footer
-        onOpenChat={() => setBuddyOpen(true)}
+        onOpenChat={() => handleOpenChat()}
         onOpenPolicy={(topic) => setPolicyTopic(topic)}
       />
 
-      {/* Always-accessible small circular messaging agent button in bottom-right */}
-      {!buddyOpen && !cartOpen && (
-        <button
-          type="button"
-          onClick={() => setBuddyOpen(true)}
-          aria-label="Open Brew Buddy assistant"
-          title="Brew Buddy"
-          className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-[#F3EBDD] hover:bg-[#D7C1A5] text-[#261710] border border-[#261710]/20 shadow-[0_6px_20px_rgba(38,23,16,0.22)] flex items-center justify-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9C6441]"
-        >
-          <MessageCircle className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
-        </button>
-      )}
+      {!buddyOpen && !cartOpen && <BrewBuddyTrigger onOpenChat={handleOpenChat} />}
 
       <CartDrawer
         open={cartOpen}
@@ -191,7 +194,13 @@ export default function App() {
         region={region}
       />
 
-      <BrewBuddyDrawer open={buddyOpen} onOpenChange={setBuddyOpen} region={region} />
+      <BrewBuddyDrawer
+        open={buddyOpen}
+        onOpenChange={setBuddyOpen}
+        region={region}
+        pendingQuestion={pendingQuestion}
+        onClearPendingQuestion={() => setPendingQuestion(null)}
+      />
 
       <PolicyModal topic={policyTopic} onClose={() => setPolicyTopic(null)} />
     </div>

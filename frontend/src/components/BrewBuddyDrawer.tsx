@@ -7,6 +7,8 @@ interface BrewBuddyDrawerProps {
   open: boolean;
   onOpenChange: (next: boolean) => void;
   region: RegionCode;
+  pendingQuestion?: string | null;
+  onClearPendingQuestion?: () => void;
 }
 
 interface ChatMessage {
@@ -41,7 +43,13 @@ function loadSavedMessages(): ChatMessage[] {
   }
 }
 
-export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerProps) {
+export function BrewBuddyDrawer({
+  open,
+  onOpenChange,
+  region,
+  pendingQuestion,
+  onClearPendingQuestion,
+}: BrewBuddyDrawerProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(loadSavedMessages);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -62,6 +70,14 @@ export function BrewBuddyDrawer({ open, onOpenChange, region }: BrewBuddyDrawerP
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (open && pendingQuestion) {
+      const q = pendingQuestion;
+      onClearPendingQuestion?.();
+      void sendQuestion(q);
+    }
+  }, [open, pendingQuestion]);
 
   if (!open) return null;
 

@@ -2,7 +2,7 @@
   "heroHeadlineLead": "From",
   "heroHeadlineAccent": "bean",
   "heroHeadlineTail": "to bottle.",
-  "heroSubline": "A 16-hour journey. In every sip.",
+  "heroSubline": "A 16-hour archive of cold extraction. In every sip.",
   "heroCta": "Get your 6-pack",
   "heroImageUrl": "/images/hero-beans.webp",
   "finalPourImageUrl": "/images/final-pour.webp",
@@ -11,46 +11,90 @@
     {
       "id": "roast",
       "number": "01",
+      "chapterLabel": "CHAPTER 01 — DRUM ROAST",
       "label": "Roast",
+      "headingLine1": "CHIKMAGALUR",
+      "headingLine2": "SMALL-BATCH ROAST",
       "subtitle": "Unlocking rich aromas with care.",
-      "detail": "Single-origin Chikmagalur Arabica roasted in small drum batches to develop cacao sweetness without burnt bitterness.",
+      "detail": "100% single-origin Chikmagalur Arabica roasted in small batches to bring forward natural cacao sweetness without burnt bitterness.",
+      "metadata": {
+        "row1Left": "ORIGIN // CHIKMAGALUR 1,250M",
+        "row1Right": "PROFILE // MEDIUM-DARK DRUM",
+        "row2Left": "CULTIVAR // 100% ARABICA",
+        "row2Right": "MOISTURE TARGET // 1.8%"
+      },
       "imageUrl": "/images/stage-roast.webp",
       "imageSmallUrl": "/images/stage-roast-760.webp"
     },
     {
       "id": "grind",
       "number": "02",
+      "chapterLabel": "CHAPTER 02 — BURR MILL",
       "label": "Grind",
-      "subtitle": "For a finer brew.",
-      "detail": "Beans drop through precision steel burrs into an even coarse grind crafted specifically for cold extraction.",
+      "headingLine1": "PRECISION COARSE",
+      "headingLine2": "STEEL BURR GRIND",
+      "subtitle": "For a cleaner, balanced extraction.",
+      "detail": "Whole beans cascade through chilled steel burrs into uniform sea-salt-sized particles built strictly for slow immersion.",
+      "metadata": {
+        "row1Left": "BURR GEOMETRY // 64MM STEEL",
+        "row1Right": "PARTICLE SIZE // 950–1,100 MICRON",
+        "row2Left": "HEAT RISE // < 2°C DELTA",
+        "row2Right": "YIELD RATIO // 1:8 BREW SPEC"
+      },
       "imageUrl": "/images/stage-grind.webp",
       "imageSmallUrl": "/images/stage-grind-760.webp"
     },
     {
       "id": "steep",
       "number": "03",
+      "chapterLabel": "CHAPTER 03 — COLD IMMERSION",
       "label": "Steep",
-      "subtitle": "For 16 hours.",
-      "detail": "Visual extraction representation: coarse grounds rest 1:8 in chilled RO-purified water for 16:00 hours.",
+      "headingLine1": "SIXTEEN HOURS",
+      "headingLine2": "BELOW SIX DEGREES",
+      "subtitle": "Visual 16:00-hour extraction representation.",
+      "detail": "Coarse grounds steep quietly in chilled RO water—lowering perceived acidity by ~60% compared to hot brewing.",
+      "metadata": {
+        "row1Left": "DURATION // 16:00 HOURS CYCLE",
+        "row1Right": "WATER SPEC // RO PURIFIED 2–6°C",
+        "row2Left": "ACIDITY DROP // ~60% VS HOT",
+        "row2Right": "ADDED SUGAR // 0.0 GRAMS"
+      },
       "imageUrl": "/images/stage-steep.webp",
-      "imageSmallUrl": "/images/stage-steep-760.webp",
-      "highlightClock": "16:00 HOURS"
+      "imageSmallUrl": "/images/stage-steep-760.webp"
     },
     {
       "id": "filter",
       "number": "04",
+      "chapterLabel": "CHAPTER 04 — DUAL FILTRATION",
       "label": "Filter",
+      "headingLine1": "SLOW GRAVITY",
+      "headingLine2": "CLARITY DRIP",
       "subtitle": "Slow drip clarity.",
-      "detail": "Fine-filtered twice so every glass pours clean, velvety, and free of sediment.",
+      "detail": "Drawn slowly through stacked botanical & fine mesh filters so zero grit clouds the cup—just silky dark body.",
+      "metadata": {
+        "row1Left": "STAGES // 2-PASS MICRON WEIR",
+        "row1Right": "SEDIMENT // 0% SUSPENDED FINES",
+        "row2Left": "CAFFEINE // ~150 MG / 200 ML",
+        "row2Right": "PRESERVATIVES // NONE ADDED"
+      },
       "imageUrl": "/images/stage-filter.webp",
       "imageSmallUrl": "/images/stage-filter-760.webp"
     },
     {
       "id": "bottle",
       "number": "05",
+      "chapterLabel": "CHAPTER 05 — AMBER BOTTLING",
       "label": "Bottle",
+      "headingLine1": "SEALED FRESH IN",
+      "headingLine2": "AMBER APOTHECARY GLASS",
       "subtitle": "Fresh and chilled.",
-      "detail": "Filled into 200 ml amber glass bottles and held chilled at 2–6°C to preserve delicate aromatics.",
+      "detail": "Sealed immediately into UV-shielding 200 ml amber glass bottles and held continuously at 2–6°C from brewery to door.",
+      "metadata": {
+        "row1Left": "VESSEL // 200 ML UV AMBER GLASS",
+        "row1Right": "PACK SIZE // 6 BOTTLES (1.2 L)",
+        "row2Left": "SHELF LIFE // 60 DAYS CHILLED",
+        "row2Right": "POST-OPEN // FINISH WITHIN 7 DAYS"
+      },
       "imageUrl": "/images/stage-bottle.webp",
       "imageSmallUrl": "/images/stage-bottle-760.webp"
     }
