@@ -39,7 +39,7 @@ TRAFFIC_STREAM = [
 
 def run_simulation(stream: list[str] | None = None) -> dict[str, Any]:
     queries = stream or TRAFFIC_STREAM
-    pipe = BrewBuddyPipeline()
+    pipe = BrewBuddyPipeline(cache_db_path=":memory:")
     results = [pipe.answer(q) for q in queries]
     cache_hits = sum(1 for r in results if r["route"] == "cache")
     rule_hits = sum(1 for r in results if r["route"].startswith("rule_"))

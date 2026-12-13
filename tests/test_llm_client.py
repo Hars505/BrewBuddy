@@ -47,14 +47,14 @@ def test_failover_gemini_to_xai_and_groq_on_error(monkeypatch, tmp_path):
     assert meta["cost_inr"] >= 0.0
 
 
-def test_budget_guard_aborts_at_100_inr(monkeypatch, tmp_path):
+def test_budget_guard_aborts_at_200_inr(monkeypatch, tmp_path):
     import llm_client
 
     ledger = tmp_path / "ledger.json"
-    ledger.write_text(json.dumps({"total_inr": 100.0, "calls": []}), encoding="utf-8")
+    ledger.write_text(json.dumps({"total_inr": 200.0, "calls": []}), encoding="utf-8")
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
-    monkeypatch.setenv("BUDGET_CAP_INR", "100")
+    monkeypatch.setenv("BUDGET_CAP_INR", "200")
     monkeypatch.setattr(llm_client, "SPEND_LEDGER_PATH", ledger)
 
     called = False

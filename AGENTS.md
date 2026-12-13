@@ -6,7 +6,7 @@ Daily Brew is an Indian D2C coffee brand assignment combining:
 - **Part A (Storefront):** A mobile-first (`375 px`) React + Vite + Tailwind product template driven by JSON files in `frontend/public/data/`, served alongside `/api/chat` via `server.py`.
 
 ## Folder Layout
-- `llm_client.py` — Shared Gemini primary + Groq automatic failover adapter + `₹100` spend guard.
+- `llm_client.py` — Shared Gemini primary + Groq automatic failover adapter + `₹200` spend guard.
 - `baseline.py` — Untouched starter logic (`load_kb`, `SYSTEM_PROMPT`, `answer`) wired to `llm_client.call_llm`.
 - `optimized.py` — 4-layer pipeline (`cache` -> `deterministic rules` -> `BM25 + Hinglish retrieval` -> `lite/strong router`).
 - `server.py` — Python stdlib HTTP server serving `POST /api/chat`, `GET /api/health`, and `frontend/dist/`.
@@ -30,5 +30,5 @@ Daily Brew is an Indian D2C coffee brand assignment combining:
 4. **Prevent false-positive order shortcuts.** `"I ordered cold brew, how do I store it?"` must route to storage retrieval, not order-status handoff.
 5. **Keep code lean.** No vector databases (Pinecone/Chroma/FAISS), no LangChain, no FastAPI bloat.
 6. **Never hard-code product copy or promo dates in JSX.** Everything comes from `frontend/public/data/*.json` and respects `?previewDate=YYYY-MM-DD`.
-7. **Protect secrets & budget.** Never commit `.env` or keys. Stay within the `₹100` spend cap.
+7. **Protect secrets & budget.** Never commit `.env` or keys. Stay within the `₹200` spend cap.
 8. **Honest measurement.** Keep the 15 eval questions unique (cold-cache) and record real provider/model/token counts per run.

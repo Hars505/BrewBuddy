@@ -163,3 +163,38 @@ def test_support_http_endpoints(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_explain_query_plan_uses_btree_indexes(tmp_path):
+    o_csv = tmp_path / "orders.csv"
+    t_csv = tmp_path / "tickets.csv"
+    generate_csv_datasets(o_csv, t_csv, total_orders=50, seed=42)
+    store = SupportStore(orders_csv=o_csv, tickets_csv=t_csv, db_path=tmp_path / "idx.db")
+
+    search_plan = [
+        r["detail"]
+        for r in store.conn.execute(
+            """
+            EXPLAIN QUERY PLAN
+            SELECT customer_phone FROM orders WHERE customer_phone = ?
+            UNION
+            SELECT customer_phone FROM orders WHERE order_id = ?
+            UNION
+            SELECT customer_phone FROM orders WHERE awb = ?
+            """,
+            ("9876500011", "DB10231", "dl883201"),
+        ).fetchall()
+    ]
+    assert not any("SCAN orders" in d for d in search_plan), search_plan
+    assert any("idx_orders_phone_created" in d for d in search_plan), search_plan
+    assert any("idx_orders_awb" in d for d in search_plan), search_plan
+
+    delayed_plan = [
+        r["detail"]
+        for r in store.conn.execute(
+            "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE status = 'shipped' AND created_at < ? ORDER BY created_at ASC",
+            ("2026-11-19T18:00:00",),
+        ).fetchall()
+    ]
+    assert any("idx_orders_status_created" in d for d in delayed_plan), delayed_plan
+    assert not any("SCAN orders" in d for d in delayed_plan), delayed_plan

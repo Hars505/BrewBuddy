@@ -49,9 +49,9 @@ def _clean_key(name: str) -> str:
 
 def _budget_cap_inr() -> float:
     try:
-        return float(os.getenv("BUDGET_CAP_INR", "100"))
+        return float(os.getenv("BUDGET_CAP_INR", "200"))
     except ValueError:
-        return 100.0
+        return 200.0
 
 
 def estimate_cost_inr(model: str, input_tokens: int, output_tokens: int) -> float:

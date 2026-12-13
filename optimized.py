@@ -1,11 +1,14 @@
-"""4-layer Brew Buddy pipeline: Cache -> Rules & Order Lookup -> BM25+Expansion Retrieval -> Model Router."""
+"""4-layer Brew Buddy pipeline: Persistent SQLite Semantic Cache -> Rules & Order Lookup -> BM25+Expansion Retrieval -> Model Router."""
 
 from __future__ import annotations
 
 import glob
 import json
 import math
+import os
 import re
+import sqlite3
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -69,6 +72,20 @@ _CONTEXT_DEPENDENCY_TOKENS = {
     "yes", "yeah", "no", "ok", "okay", "please", "what", "about",
 }
 
+_STOPWORDS = {
+    "a", "about", "after", "an", "and", "are", "at", "be", "but", "by", "can", "could",
+    "do", "does", "for", "from", "get", "got", "have", "how", "i", "if", "in", "is",
+    "it", "many", "me", "much", "my", "of", "on", "once", "or", "please", "should",
+    "stay", "tell", "that", "the", "there", "this", "to", "us", "was", "we", "what",
+    "when", "where", "which", "who", "will", "with", "would", "you", "your",
+}
+
+_GUARD_ENTITIES = {
+    "classic", "hazelnut", "instant", "beans", "pregnant", "pregnancy",
+    "heart", "medication", "sugar", "milk", "allergen", "allergy",
+    "nuts", "caffeine", "price", "mrp", "cost", "discount", "brew15", "refund",
+}
+
 _QUERY_EXPANSIONS: list[tuple[str, list[str]]] = [
     # Hinglish
     ("kitne din", ["days", "shelf", "life", "last", "opened", "refrigerated", "60", "7"]),
@@ -86,6 +103,7 @@ _QUERY_EXPANSIONS: list[tuple[str, list[str]]] = [
     # English synonyms that bridge colloquial phrasing to KB vocabulary
     ("last", ["shelf", "life", "days", "60", "7", "opened", "refrigerated", "finish"]),
     ("long", ["shelf", "life", "days", "60", "7", "opened", "refrigerated"]),
+    ("stay", ["shelf", "life", "days", "fresh", "refrigerated", "opened"]),
     ("expire", ["shelf", "life", "days", "60", "7", "opened"]),
     ("expiry", ["shelf", "life", "days", "60", "7", "opened"]),
     ("fresh", ["shelf", "life", "days", "refrigerated", "opened"]),
@@ -136,6 +154,219 @@ def _expand_query_tokens(question: str, context_hint: str = "") -> list[str]:
             if phrase in lowered:
                 tokens.extend(extras)
     return tokens
+
+
+def _stem_token(tok: str) -> str:
+    if len(tok) > 4:
+        for suffix in ("ing", "ed", "es"):
+            if tok.endswith(suffix) and len(tok) - len(suffix) >= 3:
+                return tok[: -len(suffix)]
+    if len(tok) > 3 and tok.endswith("s"):
+        return tok[:-1]
+    return tok
+
+
+def _semantic_features(question: str) -> tuple[Counter[str], Counter[str], set[str]]:
+    """Build deduplicated semantic concept weights, character trigrams, and guard entities."""
+    expanded_set = {_stem_token(t) for t in _expand_query_tokens(question) if t not in _STOPWORDS}
+    raw_words = [_stem_token(t) for t in _tokenize(question) if t not in _STOPWORDS]
+    tok_counts: Counter[str] = Counter({t: 1 for t in expanded_set})
+    for w in set(raw_words):
+        tok_counts[w] += 1
+
+    norm = _normalize_cache_key(question)
+    trigrams: Counter[str] = Counter()
+    if len(norm) >= 3:
+        for i in range(len(norm) - 2):
+            trigrams[norm[i : i + 3]] += 1
+
+    entities = {t for t in raw_words if t in _GUARD_ENTITIES or t.isdigit()}
+    return tok_counts, trigrams, entities
+
+
+def _cosine_sim(a: Counter[str], b: Counter[str]) -> float:
+    if not a or not b:
+        return 0.0
+    common = set(a.keys()) & set(b.keys())
+    if not common:
+        return 0.0
+    dot = sum(a[k] * b[k] for k in common)
+    na = math.sqrt(sum(v * v for v in a.values()))
+    nb = math.sqrt(sum(v * v for v in b.values()))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot / (na * nb)
+
+
+class SQLiteSemanticCache:
+    """Thread-safe persistent exact + semantic phrasing cache backed by SQLite."""
+
+    def __init__(self, db_path: str | Path = "support_tool/chat_cache.db") -> None:
+        self.db_path = Path(db_path)
+        self._lock = threading.RLock()
+        is_memory = str(self.db_path) == ":memory:"
+        if not is_memory:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        self.conn.row_factory = sqlite3.Row
+        if not is_memory:
+            self.conn.execute("PRAGMA journal_mode=WAL")
+            self.conn.execute("PRAGMA synchronous=NORMAL")
+            self.conn.execute("PRAGMA busy_timeout=5000")
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        with self._lock:
+            self.conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS qa_cache (
+                    cache_key TEXT PRIMARY KEY,
+                    region TEXT NOT NULL,
+                    question TEXT NOT NULL,
+                    tokens_json TEXT NOT NULL,
+                    trigrams_json TEXT NOT NULL,
+                    entities_json TEXT NOT NULL,
+                    answer TEXT NOT NULL,
+                    retrieved_ids_json TEXT NOT NULL,
+                    hit_count INTEGER NOT NULL DEFAULT 0,
+                    created_at REAL NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_qa_cache_region
+                    ON qa_cache(region);
+                """
+            )
+            self.conn.commit()
+
+    def lookup(
+        self,
+        question: str,
+        region: str,
+        threshold: float = 0.70,
+    ) -> tuple[dict[str, Any], str, float] | None:
+        """Return (cached_payload, match_mode, similarity) via exact key or semantic match."""
+        norm = _normalize_cache_key(question)
+        if not norm:
+            return None
+        cache_key = f"{region}:{norm}"
+
+        with self._lock:
+            exact = self.conn.execute(
+                "SELECT cache_key, answer, retrieved_ids_json FROM qa_cache WHERE cache_key = ?",
+                (cache_key,),
+            ).fetchone()
+            if exact:
+                self.conn.execute(
+                    "UPDATE qa_cache SET hit_count = hit_count + 1 WHERE cache_key = ?",
+                    (cache_key,),
+                )
+                self.conn.commit()
+                return (
+                    {
+                        "answer": exact["answer"],
+                        "retrieved_ids": json.loads(exact["retrieved_ids_json"]),
+                    },
+                    "sqlite-exact",
+                    1.0,
+                )
+
+            # Never semantic-match queries containing specific customer Order IDs / AWBs / phones
+            if _ORDER_ID_RE.search(question) or _AWB_RE.search(question) or _PHONE_RE.search(question):
+                return None
+
+            q_tok, q_tri, q_ent = _semantic_features(question)
+            if not q_tok:
+                return None
+
+            rows = self.conn.execute(
+                """
+                SELECT cache_key, tokens_json, trigrams_json, entities_json, answer, retrieved_ids_json
+                FROM qa_cache
+                WHERE region = ?
+                """,
+                (region,),
+            ).fetchall()
+
+            best_row = None
+            best_sim = 0.0
+            for row in rows:
+                c_ent = set(json.loads(row["entities_json"]))
+                if q_ent != c_ent:
+                    continue
+                c_tok = Counter(json.loads(row["tokens_json"]))
+                c_tri = Counter(json.loads(row["trigrams_json"]))
+                tok_sim = _cosine_sim(q_tok, c_tok)
+                tri_sim = _cosine_sim(q_tri, c_tri)
+                score = max(tok_sim, 0.82 * tok_sim + 0.18 * tri_sim)
+                if score >= threshold and score > best_sim:
+                    best_sim = score
+                    best_row = row
+
+            if best_row is not None:
+                self.conn.execute(
+                    "UPDATE qa_cache SET hit_count = hit_count + 1 WHERE cache_key = ?",
+                    (best_row["cache_key"],),
+                )
+                self.conn.commit()
+                return (
+                    {
+                        "answer": best_row["answer"],
+                        "retrieved_ids": json.loads(best_row["retrieved_ids_json"]),
+                    },
+                    "sqlite-semantic",
+                    round(best_sim, 3),
+                )
+        return None
+
+    def store(self, question: str, region: str, payload: dict[str, Any]) -> None:
+        norm = _normalize_cache_key(question)
+        if not norm:
+            return
+        cache_key = f"{region}:{norm}"
+        tok, tri, ent = _semantic_features(question)
+        with self._lock:
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO qa_cache
+                (cache_key, region, question, tokens_json, trigrams_json, entities_json, answer, retrieved_ids_json, hit_count, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+                """,
+                (
+                    cache_key,
+                    region,
+                    question,
+                    json.dumps(dict(tok)),
+                    json.dumps(dict(tri)),
+                    json.dumps(sorted(ent)),
+                    str(payload.get("answer", "")),
+                    json.dumps(list(payload.get("retrieved_ids", []))),
+                    time.time(),
+                ),
+            )
+            self.conn.commit()
+
+    def __contains__(self, cache_key: str) -> bool:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT 1 FROM qa_cache WHERE cache_key = ?", (cache_key,)
+            ).fetchone()
+            return row is not None
+
+    def __getitem__(self, cache_key: str) -> dict[str, Any]:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT answer, retrieved_ids_json FROM qa_cache WHERE cache_key = ?",
+                (cache_key,),
+            ).fetchone()
+            if not row:
+                raise KeyError(cache_key)
+            return {
+                "answer": row["answer"],
+                "retrieved_ids": json.loads(row["retrieved_ids_json"]),
+            }
+
+    def __setitem__(self, cache_key: str, payload: dict[str, Any]) -> None:
+        region, _, q_norm = cache_key.partition(":")
+        self.store(q_norm or cache_key, region or "IN", payload)
 
 
 def _load_kb_docs(kb_dir: str = "kb") -> list[dict[str, str]]:
@@ -221,7 +452,7 @@ def _sanitize_history(history: list[dict[str, str]] | None) -> list[dict[str, st
 
 
 class BrewBuddyPipeline:
-    """4-layer cost-optimized Brew Buddy assistant with session memory & order lookup."""
+    """4-layer cost-optimized Brew Buddy assistant with persistent SQLite semantic cache & order lookup."""
 
     def __init__(
         self,
@@ -229,12 +460,18 @@ class BrewBuddyPipeline:
         top_k: int = 3,
         orders_csv: str = "orders.csv",
         tickets_csv: str = "tickets.csv",
+        cache_db_path: str | Path | None = None,
     ) -> None:
         self.top_k = top_k
         self.docs = _load_kb_docs(kb_dir)
         self.index = _BM25Index(self.docs)
         self.regions = _load_regions()
-        self.cache: dict[str, dict[str, Any]] = {}
+        resolved_cache = (
+            cache_db_path
+            if cache_db_path is not None
+            else os.getenv("BREW_BUDDY_CACHE_DB", "support_tool/chat_cache.db")
+        )
+        self.cache = SQLiteSemanticCache(db_path=resolved_cache)
         self.orders_csv = Path(orders_csv)
         self.tickets_csv = Path(tickets_csv)
         self._support_store: SupportStore | None = None
@@ -356,23 +593,25 @@ class BrewBuddyPipeline:
             len(q_words) <= 3 or bool(q_words & _CONTEXT_DEPENDENCY_TOKENS)
         )
 
-        # Layer 1: Region-scoped cache ONLY for standalone (non-ambiguous) queries
-        cache_key = f"{region_code}:{_normalize_cache_key(clean)}"
-        if not is_contextual and cache_key in self.cache:
-            cached = self.cache[cache_key]
-            return {
-                "question": question,
-                "region": region_code,
-                "answer": cached["answer"],
-                "route": "cache",
-                "provider": "cache",
-                "model": "memory",
-                "input_tokens": 0,
-                "output_tokens": 0,
-                "cost_inr": 0.0,
-                "latency_s": round(time.time() - start, 4),
-                "retrieved_ids": list(cached.get("retrieved_ids", [])),
-            }
+        # Layer 1: Persistent SQLite exact + semantic phrasing cache
+        if not is_contextual:
+            hit = self.cache.lookup(clean, region_code)
+            if hit is not None:
+                cached, cache_model, sim = hit
+                return {
+                    "question": question,
+                    "region": region_code,
+                    "answer": cached["answer"],
+                    "route": "cache",
+                    "provider": "cache",
+                    "model": cache_model,
+                    "similarity": sim,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "cost_inr": 0.0,
+                    "latency_s": round(time.time() - start, 4),
+                    "retrieved_ids": list(cached.get("retrieved_ids", [])),
+                }
 
         # Layer 2a: Deterministic medical safety guardrail (always precedes everything)
         if _MEDICAL_RE.search(clean):
@@ -394,7 +633,7 @@ class BrewBuddyPipeline:
                 "retrieved_ids": ["kb-003"],
             }
             if not is_contextual:
-                self.cache[cache_key] = res
+                self.cache.store(clean, region_code, res)
             return res
 
         # Layer 2b: Live order lookup when user provides an Order ID (e.g. DB10568), AWB, or phone
@@ -466,7 +705,7 @@ class BrewBuddyPipeline:
                 "retrieved_ids": ["kb-004"],
             }
             if not is_contextual:
-                self.cache[cache_key] = res
+                self.cache.store(clean, region_code, res)
             return res
 
         # Layer 3: BM25 + English/Hinglish expansion (+ prior user turn context when follow-up)
@@ -510,7 +749,7 @@ class BrewBuddyPipeline:
             "retrieved_ids": retrieved_ids,
         }
         if not is_contextual:
-            self.cache[cache_key] = res
+            self.cache.store(clean, region_code, res)
         return res
 
 

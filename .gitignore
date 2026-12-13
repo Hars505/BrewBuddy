@@ -8,3 +8,5 @@ eval/.spend_ledger.json
 frontend/node_modules/
 frontend/dist/
 support_tool/*.db
+frontend/test-results/
+frontend/playwright-report/

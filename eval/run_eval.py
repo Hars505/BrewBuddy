@@ -59,7 +59,7 @@ def main(sleep_s: float = 4.5) -> None:
         json.dumps(baseline_rows, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    pipeline = BrewBuddyPipeline()
+    pipeline = BrewBuddyPipeline(cache_db_path=":memory:")
     optimized_rows: list[dict[str, Any]] = []
     for idx, q in enumerate(questions):
         row = pipeline.answer(q)

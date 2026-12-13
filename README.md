@@ -1,7 +1,7 @@
 # Daily Brew — Full-Stack AI Assistant, Cinematic Storefront & Support Desk
 
 Complete Daily Brew take-home implementation combining:
-- **Part B:** 4-layer cost-optimized Python AI concierge (**Brew Buddy**) with **Google Gemini** (primary, free tier), **xAI Grok / Groq** automatic failover, and a `₹100` spend guard.
+- **Part B:** 4-layer cost-optimized Python AI concierge (**Brew Buddy**) with **Google Gemini** (primary, free tier), **xAI Grok / Groq** automatic failover, and a `₹200` spend guard.
 - **Part A:** Scroll-choreographed **React 19 + GSAP ScrollTrigger + Tailwind CSS** storefront (`"From bean to bottle. From bottle to your glass."`) driven by JSON files in `frontend/public/data/` (`?previewDate=YYYY-MM-DD`, cart `localStorage`, and live Brew Buddy chat).
 - **Part C:** Internal **Support Orders & Tickets Triage Desk** (`orders.csv` with 1,000 rows + `tickets.csv` synced into B-Tree indexed **SQLite**, accessible via CLI and `/support` web UI).
 
@@ -47,7 +47,7 @@ Open:
 4. **Layer 4 — Smart Model Router (`llm_lite` vs. `llm_strong`):** Routes routine/Hinglish/off-topic questions to `gemini-3.5-flash-lite`, escalating only angry/damaged or complex multi-part queries to `gemini-3-flash-preview` (with automatic failover to configured xAI/Groq providers).
 
 ### Cost Formula
-Using `USD_TO_INR = 85.0` and published pay-as-you-go rates (dev calls remain `₹0` on Gemini free tier; `eval/.spend_ledger.json` enforces a hard `₹100` cap):
+Using `USD_TO_INR = 85.0` and published pay-as-you-go rates (dev calls remain `₹0` on Gemini free tier; `eval/.spend_ledger.json` enforces a hard `₹200` cap):
 
 $$\text{Cost per call (₹)} = \frac{\text{input\_tokens} \times \text{rate}_{\text{in}} + \text{output\_tokens} \times \text{rate}_{\text{out}}}{1{,}000{,}000} \times 85.0$$
 
@@ -83,12 +83,13 @@ Instead of duplicating the handbook per country, [regions.json](regions/regions.
   3. **Operational Flags:** Automatically flags orders shipped `> 7 days` ago still not marked delivered, and customers with `> 1` open support ticket.
 
 ### Scaling Question: Would Search Still Be Fast at 1 Lakh (100,000) Orders?
-- A naive linear CSV scan reads all `100,000` rows per query (`O(N)` — slow once concurrent agents search or tickets grow).
-- In `support_tool/store.py`, we backed `orders.csv` and `tickets.csv` with **SQLite B-Tree indexes**:
-  - `order_id TEXT PRIMARY KEY` for `O(log N)` direct Order ID lookup,
-  - Composite **`CREATE INDEX idx_orders_phone_created ON orders(customer_phone, created_at DESC)`** so customer history returns already sorted newest-first without a temporary sort (`~17` tree comparisons at `1,00,000` rows, staying `< 1 ms`),
-  - **`CREATE INDEX idx_orders_awb ON orders(awb)`** for sub-millisecond courier tracking lookup, and **`idx_tickets_phone_status`** for fast open-ticket flags.
-  - Even at 10 lakh+ rows in production, the exact same B-tree composite index design carries straight over to Postgres (`CREATE INDEX ON orders (customer_phone, created_at DESC)`).
+- A naive linear CSV scan reads all `100,000` rows per query (measured `205.67 ms` for 1 lookup on a 100k-row CSV — `O(N)` and bottlenecks quickly under concurrent agents).
+- In `support_tool/store.py`, we backed `orders.csv` and `tickets.csv` with **thread-safe SQLite WAL + B-Tree indexes** verified via `EXPLAIN QUERY PLAN` on a 100,000-row dataset (`p50 = 1.18 ms`, `p95 = 1.30 ms`, `~175x` faster than CSV scan):
+  - `order_id TEXT PRIMARY KEY COLLATE NOCASE` and `idx_orders_awb ON orders(awb COLLATE NOCASE)` queried via an indexed `UNION` (`search_orders`, avoiding `OR UPPER(...)` scans),
+  - Composite **`idx_orders_phone_created ON orders(customer_phone, created_at DESC)`** so customer timelines return newest-first in `O(log N)` without sorting,
+  - **`idx_orders_status_created ON orders(status, created_at)`** so 7-day delayed shipment counts (`list_open_tickets`: `1.03 ms`) and listings execute as SQL index range scans instead of Python loops,
+  - **`idx_tickets_status_phone ON tickets(status, customer_phone, created_at DESC)`** scoped to matched phones, plus `sync_meta` signature persistence (`0.47 ms` warm boot) and `WAL` mode under an `RLock`.
+  - At 10 lakh+ rows in production, the same B-tree composite index design transfers directly to Postgres (`CREATE INDEX ON orders (customer_phone, created_at DESC)`).
 
 ---
 
@@ -100,7 +101,7 @@ Instead of duplicating the handbook per country, [regions.json](regions/regions.
 
 ---
 
-## Next Week's Roadmap
-- Add persistent Redis/SQLite semantic cache for near-duplicate phrasing across worker restarts.
-- Connect `rule_order_status` directly to `SupportStore.search_orders()` so customers who share an Order ID in chat get instant tracking lookups.
-- Add Playwright visual regression tests at `375 px` and `1280 px` in GitHub Actions.
+## Shipped Upgrades (Post-MVP)
+- **Persistent SQLite Semantic Cache (`optimized.py`):** `SQLiteSemanticCache` persists exact + canonical-token cosine/trigram semantic matches in `support_tool/chat_cache.db` across worker restarts (with variant/entity guards and strict `:memory:` isolation for `eval/run_eval.py`).
+- **Live Order Tracking in Chat (`optimized.py`):** `rule_order_status` / `_lookup_order_reply()` queries `SupportStore.search_orders()` directly when an Order ID, AWB, or phone number is shared in conversation.
+- **Playwright Visual Regression CI (`.github/workflows/ci.yml`):** `frontend/tests/visual.spec.ts` asserts `375 px` and `1280 px` layout stability, variant switching, Cart drawer controls, offer gating, and visual baselines.

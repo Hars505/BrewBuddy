@@ -252,3 +252,43 @@ def test_order_id_followup_resolves_real_order_and_yes_remembers_context(monkeyp
     assert "CONVERSATION HISTORY" in seen_prompts[-1]
     assert "How much caffeine in Classic Cold Brew?" in seen_prompts[-1]
     assert "kb-007" in r_follow["retrieved_ids"]
+
+
+def test_persistent_sqlite_semantic_cache_survives_restart(tmp_path, monkeypatch):
+    import optimized
+
+    calls = {"n": 0}
+
+    def fake_llm(system: str, user: str, tier: str = "strong"):
+        calls["n"] += 1
+        return {
+            "text": "Refrigerate at 2–6°C; finish within 7 days of opening.",
+            "input_tokens": 90,
+            "output_tokens": 14,
+            "provider": "gemini",
+            "model": "gemini-2.5-flash-lite",
+            "cost_inr": 0.001,
+        }
+
+    monkeypatch.setattr(optimized, "call_llm_with_meta", fake_llm)
+    db_file = tmp_path / "chat_cache.db"
+
+    # Worker 1 answers cold question & stores persistent semantic features
+    pipe1 = optimized.BrewBuddyPipeline(cache_db_path=db_file)
+    r1 = pipe1.answer("How long does cold brew stay fresh after opening?")
+    assert r1["route"] == "llm_lite"
+    assert calls["n"] == 1
+
+    # Simulated worker restart (fresh BrewBuddyPipeline reading same SQLite file)
+    pipe2 = optimized.BrewBuddyPipeline(cache_db_path=db_file)
+    r2 = pipe2.answer("how many days will cold brew last once opened?")
+    assert r2["route"] == "cache"
+    assert r2["model"] == "sqlite-semantic"
+    assert r2["similarity"] >= 0.72
+    assert r2["answer"] == r1["answer"]
+    assert calls["n"] == 1
+
+    # Variant guard: asking about Hazelnut variant must NOT collide with generic cache
+    r3 = pipe2.answer("How long does hazelnut cold brew stay fresh after opening?")
+    assert r3["route"] == "llm_lite"
+    assert calls["n"] == 2
