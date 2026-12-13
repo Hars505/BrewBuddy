@@ -62,12 +62,14 @@ const PLANE_FRAG = /* glsl */ `
     float rawT = clamp(p - float(idxA), 0.0, 1.0);
     if (p >= 4.0) { idxA = 4; idxB = 4; rawT = 0.0; }
 
-    float burst = sin(rawT * 3.14159265);
-    float solidAlpha = 1.0 - smoothstep(0.04, 0.26, burst);
+    // Wide plateau holds crisp photo around each stage (±0.24); soft floor prevents image vanishing
+    float morphT = smoothstep(0.24, 0.76, rawT);
+    float burst = sin(morphT * 3.14159265);
+    float solidAlpha = mix(1.0, 0.36, smoothstep(0.18, 0.85, burst));
 
     vec4 texA = sampleTex(idxA, vUv);
     vec4 texB = sampleTex(idxB, vUv);
-    vec4 blended = mix(texA, texB, smoothstep(0.22, 0.78, rawT));
+    vec4 blended = mix(texA, texB, morphT);
 
     // Cutout luminance key so pitch-black studio borders vanish cleanly like a transparent PNG
     float peakVal = max(blended.r, max(blended.g, blended.b));
@@ -119,32 +121,31 @@ const PARTICLE_VERT = /* glsl */ `
     float lumaA = dot(colA, vec3(0.299, 0.587, 0.114));
     float lumaB = dot(colB, vec3(0.299, 0.587, 0.114));
 
-    float localT = smoothstep(0.02, 0.98, rawT);
-    vec3 baseColor = mix(colA, colB, localT);
-    float luma = mix(lumaA, lumaB, localT);
+    float morphT = smoothstep(0.24, 0.76, rawT);
+    vec3 baseColor = mix(colA, colB, morphT);
+    float luma = mix(lumaA, lumaB, morphT);
     float peakVal = max(baseColor.r, max(baseColor.g, baseColor.b));
 
     float cutout = smoothstep(0.03, 0.15, peakVal);
-    float arc = pow(sin(localT * 3.14159265), 0.72) * (1.0 - uReduced);
+    float arc = pow(sin(morphT * 3.14159265), 0.75) * (1.0 - uReduced);
 
-    // Random per-particle local 3D dispersion anchored in place around the silhouette
+    // Tight localized random 3D scatter preserving recognizable subject silhouette
     float rx = hash12(aUv, vec2(12.9898, 78.233)) - 0.5;
     float ry = hash12(aUv, vec2(39.3468, 11.135)) - 0.5;
     float rz = hash12(aUv, vec2(73.156, 52.235)) - 0.5;
 
-    // Gentle living micro-vibration in place while particles are scattered
-    float jitterX = sin(uTime * 3.2 + aSeed * 6.283185) * 0.045;
-    float jitterY = cos(uTime * 2.9 + aSeed * 12.56637) * 0.045;
+    float jitterX = sin(uTime * 3.0 + aSeed * 6.283185) * 0.03;
+    float jitterY = cos(uTime * 2.8 + aSeed * 12.56637) * 0.03;
 
     vec3 dispPos = position;
-    dispPos.x += (rx * 0.44 + jitterX) * arc;
-    dispPos.y += (ry * 0.44 + jitterY) * arc;
-    dispPos.z += luma * 0.22 + rz * 0.85 * arc;
+    dispPos.x += (rx * 0.28 + jitterX) * arc;
+    dispPos.y += (ry * 0.28 + jitterY) * arc;
+    dispPos.z += luma * 0.22 + rz * 0.58 * arc;
 
     vec4 mvPos = modelViewMatrix * vec4(dispPos, 1.0);
     gl_Position = projectionMatrix * mvPos;
 
-    vColor = mix(baseColor, baseColor * 1.38 + vec3(0.14, 0.07, 0.02) * (0.25 + luma), arc);
+    vColor = mix(baseColor, baseColor * 1.48 + vec3(0.16, 0.08, 0.025) * (0.3 + luma), arc);
 
     float grainScale = 0.75 + 0.55 * aSeed;
     float basePt = (3.4 + luma * 2.2) * grainScale;

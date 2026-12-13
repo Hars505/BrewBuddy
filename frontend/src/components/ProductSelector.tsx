@@ -49,8 +49,8 @@ export function ProductSelector({
       aria-labelledby="discovery-heading"
       className="scroll-mt-28 bg-[#F3EBDD] border-b border-[#261710]/10 py-16 sm:py-24"
     >
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <div className="lg:col-span-5 space-y-6">
+      <div className="max-w-[1360px] 2xl:max-w-[1500px] mx-auto px-5 sm:px-8 md:px-10 xl:px-14 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="md:col-span-6 lg:col-span-5 space-y-6">
           <div className="flex items-center justify-between gap-4">
             <div role="tablist" aria-label="Choose brew variant" className="inline-flex gap-6 border-b border-[#261710]/12">
               {options.map((opt) => {
@@ -139,7 +139,7 @@ export function ProductSelector({
           )}
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="md:col-span-6 lg:col-span-7">
           <div className="overflow-hidden bg-[#D7C1A5]/30 aspect-[4/3]">
             {product?.imageUrl && (
               <img

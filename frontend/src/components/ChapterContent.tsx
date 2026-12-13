@@ -29,7 +29,7 @@ export function ChapterContent({ stage, refs }: ChapterContentProps) {
         <div className="overflow-hidden">
           <h2
             ref={refs.headingRef}
-            className="font-display text-[32px] sm:text-[42px] lg:text-[48px] leading-[1.0] tracking-[-0.02em] font-semibold uppercase text-[#F3EBDD]"
+            className="font-display text-[30px] sm:text-[36px] md:text-[38px] lg:text-[46px] xl:text-[54px] 2xl:text-[58px] leading-[1.0] tracking-[-0.02em] font-semibold uppercase text-[#F3EBDD]"
           >
             <span className="block">{stage.headingLine1}</span>
             <span className="block text-[#D7C1A5]">{stage.headingLine2}</span>
@@ -38,7 +38,7 @@ export function ChapterContent({ stage, refs }: ChapterContentProps) {
 
         <p
           ref={refs.bodyRef}
-          className="text-xs sm:text-sm text-[#D7C1A5]/82 leading-relaxed max-w-[38ch]"
+          className="text-xs sm:text-sm xl:text-[15px] text-[#D7C1A5]/82 leading-relaxed max-w-[38ch]"
         >
           {stage.detail}
         </p>

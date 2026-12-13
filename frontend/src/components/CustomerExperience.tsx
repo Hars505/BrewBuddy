@@ -25,10 +25,10 @@ export function CustomerExperience({ headline, product, onOpenChat }: CustomerEx
       aria-label="Customer reviews, ingredients, and frequently asked questions"
       className="scroll-mt-28 bg-[#F3EBDD] pt-16 sm:pt-20 pb-20 sm:pb-28"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-16">
+      <div className="max-w-[1360px] 2xl:max-w-[1500px] mx-auto px-5 sm:px-8 md:px-10 xl:px-14 space-y-16">
         {/* Row 1: Editorial Single Customer Quote + Refrigeration / Ingredients */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pb-14 border-b border-[#261710]/12">
-          <div className="lg:col-span-7 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 xl:gap-16 items-start pb-14 border-b border-[#261710]/12">
+          <div className="md:col-span-6 lg:col-span-7 space-y-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#261710]">
                 {headline}
@@ -73,7 +73,7 @@ export function CustomerExperience({ headline, product, onOpenChat }: CustomerEx
             )}
           </div>
 
-          <div className="lg:col-span-5 space-y-4 border-t lg:border-t-0 lg:border-l border-[#261710]/12 pt-8 lg:pt-0 lg:pl-10 text-xs sm:text-sm">
+          <div className="md:col-span-6 lg:col-span-5 space-y-4 border-t lg:border-t-0 lg:border-l border-[#261710]/12 pt-8 lg:pt-0 lg:pl-10 text-xs sm:text-sm">
             <h3 className="font-display text-2xl text-[#261710]">Inside & Storage</h3>
             <dl className="divide-y divide-[#261710]/10 border-y border-[#261710]/10">
               <div className="py-3 flex justify-between gap-4">
@@ -100,7 +100,7 @@ export function CustomerExperience({ headline, product, onOpenChat }: CustomerEx
         </div>
 
         {/* Row 2: Questions (FAQ Accordion) + Contact lead-in before curved footer */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4 space-y-3">
             <h3 className="font-display text-3xl font-normal text-[#261710]">
               Common questions

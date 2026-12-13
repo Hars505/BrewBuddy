@@ -1,3 +1,4 @@
+import { CoffeeCupLogo } from "./CoffeeCupLogo";
 import { ArrowRight } from "lucide-react";
 
 export type PolicyTopic = "privacy" | "terms" | null;
@@ -22,7 +23,7 @@ export function Footer({ onOpenChat, onOpenPolicy }: FooterProps) {
       </div>
 
       <div className="bg-[#1E251B]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 pt-6 pb-12 space-y-10">
+        <div className="max-w-[1360px] 2xl:max-w-[1500px] mx-auto px-5 sm:px-8 md:px-10 xl:px-14 pt-6 pb-12 space-y-10">
         {/* Upper contact + FAQ + Large Brew Buddy display block */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-0 items-center pb-10 border-b border-[#D7C1A5]/15">
           <div className="md:col-span-3 md:pr-8 space-y-2 md:border-r md:border-[#D7C1A5]/15">
@@ -55,7 +56,7 @@ export function Footer({ onOpenChat, onOpenPolicy }: FooterProps) {
               type="button"
               onClick={onOpenChat}
               className="group relative text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9C6441]"
-              aria-label="Open Brew Buddy AI assistant"
+              aria-label="Open Brew Buddy assistant"
             >
               <span className="relative inline-block font-display text-[52px] sm:text-[68px] lg:text-[78px] leading-none tracking-[-0.02em] font-normal text-[#F3EBDD] group-hover:text-[#D7C1A5] transition-colors duration-200">
                 Brew Buddy
@@ -88,11 +89,7 @@ export function Footer({ onOpenChat, onOpenPolicy }: FooterProps) {
         {/* Bottom bar: Brand mark + Legal links + Socials */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#D7C1A5]/75">
           <div className="inline-flex items-center gap-2 text-[#F3EBDD]">
-            <svg viewBox="0 0 28 28" className="w-5 h-5" aria-hidden="true">
-              <circle cx="14" cy="14" r="13" fill="currentColor" />
-              <ellipse cx="14" cy="14" rx="5.2" ry="7.8" transform="rotate(-18 14 14)" fill="#1E251B" />
-              <path d="M12.2 7.5 C14.8 11.5 13.2 16.5 15.8 20.5" stroke="#F3EBDD" strokeWidth="1.5" fill="none" />
-            </svg>
+            <CoffeeCupLogo className="w-5 h-5" />
             <span className="font-display text-lg">Daily Brew</span>
           </div>
 

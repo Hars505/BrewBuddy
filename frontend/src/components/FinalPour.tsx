@@ -14,8 +14,8 @@ export function FinalPour({ landing }: FinalPourProps) {
       aria-labelledby="final-pour-heading"
       className="bg-[#F3EBDD] border-b border-[#261710]/10 py-14 sm:py-20"
     >
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-        <div className="lg:col-span-7 overflow-hidden bg-[#D7C1A5]/30 aspect-[4/3]">
+      <div className="max-w-[1360px] 2xl:max-w-[1500px] mx-auto px-5 sm:px-8 md:px-10 xl:px-14 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center">
+        <div className="md:col-span-6 lg:col-span-7 overflow-hidden bg-[#D7C1A5]/30 aspect-[4/3]">
           <img
             src={landing.finalPourImageUrl}
             srcSet="/images/final-pour-760.webp 760w, /images/final-pour.webp 1280w"
@@ -26,7 +26,7 @@ export function FinalPour({ landing }: FinalPourProps) {
           />
         </div>
 
-        <div className="lg:col-span-5 space-y-4">
+        <div className="md:col-span-6 lg:col-span-5 space-y-4">
           <h2
             id="final-pour-heading"
             className="font-display text-[38px] sm:text-[52px] leading-[1.04] font-normal text-[#261710]"

@@ -1,7 +1,8 @@
-import { ArrowRight, Menu, ShoppingBag, Sparkles, X } from "lucide-react";
+import { ArrowRight, Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import type { OfferConfig, RegionCode } from "../types/storefront";
 import { isOfferActive } from "../utils/offerDate";
+import { CoffeeCupLogo } from "./CoffeeCupLogo";
 
 interface PersistentNavigationProps {
   offer: OfferConfig | null;
@@ -18,7 +19,7 @@ const NAV_LINKS = [
   { label: "Packaging", href: "#discovery" },
 ];
 
-/** Fixed borderless archival navigation bar with clean spacing & AI discoverability. */
+/** Fixed borderless navigation header responsive across mobile, medium tablet, and wide desktop screens. */
 export function PersistentNavigation({
   offer,
   effectiveDate,
@@ -31,31 +32,27 @@ export function PersistentNavigation({
   const showOffer = region === "IN" && isOfferActive(offer, effectiveDate);
 
   return (
-    <div className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 pt-2 sm:pt-3 pointer-events-none">
+    <div className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 md:px-8 xl:px-12 pt-2 sm:pt-3 pointer-events-none">
       {showOffer && offer && (
-        <div className="pointer-events-auto max-w-[1160px] mx-auto mb-1.5 rounded-full bg-[#261710] text-[#F3EBDD] text-[10px] sm:text-xs py-1 px-4 text-center tracking-wide">
+        <div className="pointer-events-auto max-w-[1360px] 2xl:max-w-[1500px] mx-auto mb-1.5 rounded-full bg-[#261710] text-[#F3EBDD] text-[10px] sm:text-xs py-1 px-4 text-center tracking-wide">
           <span>{offer.bannerText}</span>
           {offer.subtext && <span className="text-[#D7C1A5] hidden sm:inline"> · {offer.subtext}</span>}
         </div>
       )}
 
-      <header className="pointer-events-auto max-w-[1160px] mx-auto rounded-full bg-[#F3EBDD]/92 backdrop-blur-md shadow-[0_8px_28px_rgba(38,23,16,0.08)] px-4 sm:px-6 h-12 sm:h-13 flex items-center justify-between gap-3">
+      <header className="pointer-events-auto max-w-[1360px] 2xl:max-w-[1500px] mx-auto rounded-full bg-[#F3EBDD]/92 backdrop-blur-md shadow-[0_8px_28px_rgba(38,23,16,0.08)] px-4 sm:px-6 h-12 sm:h-13 flex items-center justify-between gap-3">
         <a
           href="#hero"
           className="inline-flex items-center gap-2 text-[#261710] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9C6441]"
           translate="no"
         >
-          <svg viewBox="0 0 28 28" className="w-5 h-5 text-[#261710]" aria-hidden="true">
-            <circle cx="14" cy="14" r="13" fill="currentColor" />
-            <ellipse cx="14" cy="14" rx="5.2" ry="7.8" transform="rotate(-18 14 14)" fill="#F3EBDD" />
-            <path d="M12.2 7.5 C14.8 11.5 13.2 16.5 15.8 20.5" stroke="#261710" strokeWidth="1.5" fill="none" />
-          </svg>
+          <CoffeeCupLogo className="w-5 h-5 text-[#261710]" />
           <span className="font-display text-lg sm:text-xl tracking-[-0.01em] font-medium">
             Daily Brew
           </span>
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7 text-xs text-[#542F20]">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 lg:gap-8 text-xs text-[#542F20]">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -72,10 +69,10 @@ export function PersistentNavigation({
             type="button"
             onClick={() => onOpenChat()}
             className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 bg-[#FBF7F0] hover:bg-[#D7C1A5]/45 text-[#261710] text-[11px] font-medium transition-colors"
-            aria-label="Ask Brew Buddy AI coffee assistant"
+            aria-label="Ask Brew Buddy coffee assistant"
           >
-            <Sparkles className="w-3 h-3 text-[#9C6441]" aria-hidden="true" />
-            <span>Ask Brew Buddy AI</span>
+            <CoffeeCupLogo className="w-3.5 h-3.5 text-[#9C6441]" />
+            <span>Ask Brew Buddy</span>
           </button>
 
           <button
@@ -113,7 +110,7 @@ export function PersistentNavigation({
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="pointer-events-auto md:hidden max-w-[1160px] mx-auto mt-2 rounded-2xl bg-[#F3EBDD] px-5 py-4 flex flex-col gap-3 text-sm shadow-lg"
+          className="pointer-events-auto md:hidden max-w-[1360px] mx-auto mt-2 rounded-2xl bg-[#F3EBDD] px-5 py-4 flex flex-col gap-3 text-sm shadow-lg"
         >
           {NAV_LINKS.map((link) => (
             <a
@@ -133,8 +130,8 @@ export function PersistentNavigation({
             }}
             className="inline-flex items-center gap-2 py-2 px-3 rounded-full bg-[#FBF7F0] text-xs font-medium text-[#261710]"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#9C6441]" aria-hidden="true" />
-            <span>Ask Brew Buddy AI</span>
+            <CoffeeCupLogo className="w-3.5 h-3.5 text-[#9C6441]" />
+            <span>Ask Brew Buddy</span>
           </button>
           <a
             href="#discovery"
