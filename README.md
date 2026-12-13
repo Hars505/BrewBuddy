@@ -2,7 +2,7 @@
 
 Complete Daily Brew take-home implementation combining:
 - **Part B:** 4-layer cost-optimized Python AI concierge (**Brew Buddy**) with **Google Gemini** (primary, free tier), **xAI Grok / Groq** automatic failover, and a `₹200` spend guard.
-- **Part A:** Scroll-choreographed **React 19 + GSAP ScrollTrigger + Tailwind CSS** storefront (`"From bean to bottle. From bottle to your glass."`) driven by JSON files in `frontend/public/data/` (`?previewDate=YYYY-MM-DD`, cart `localStorage`, and live Brew Buddy chat).
+- **Part A:** Scroll-choreographed **React 19 + Three.js WebGL + Lenis + GSAP ScrollTrigger + Tailwind CSS** storefront (`"From bean to bottle. From bottle to your glass."`) driven by JSON files in `frontend/public/data/` (`?previewDate=YYYY-MM-DD`, cart `localStorage`, and live Brew Buddy chat).
 - **Part C:** Internal **Support Orders & Tickets Triage Desk** (`orders.csv` with 1,000 rows + `tickets.csv` synced into B-Tree indexed **SQLite**, accessible via CLI and `/support` web UI).
 
 ---
@@ -39,7 +39,7 @@ Open:
 ## Part B: Brew Buddy Optimization & Benchmark
 
 ### Architecture (`optimized.py`)
-1. **Layer 1 — Normalized Memory Cache (`route="cache"`):** Lowercases, strips punctuation/spaces, and serves repeated queries instantly (`0` tokens, `₹0`).
+1. **Layer 1 — Persistent SQLite Semantic Cache (`route="cache"`):** Persists normalized exact matches (`sqlite-exact`) and stemmed Hinglish/English cosine + trigram paraphrases (`sqlite-semantic`) in `support_tool/chat_cache.db` across worker restarts (`0` tokens, `₹0`).
 2. **Layer 2 — Deterministic Rules (`0` tokens):**
    - `rule_medical`: Pregnancy, heart/BP, and medication keywords immediately refer to a doctor (`kb-003`).
    - `rule_order_status`: Explicit tracking/delivery-status phrases (`"where is my order"`, `"track order"`, `"not arrived"`, etc.) hand off to support while preventing false triggers on `"I ordered cold brew, how do I store it?"`.
